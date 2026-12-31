@@ -3,6 +3,7 @@
      Built in small slices while the front page sits idle, so nothing is constructed mid-zoom.
      ===================================================================================== */
   const coarse = matchMedia("(pointer: coarse)").matches;
+  const VIEW = { w: 0, h: 0, held: false }, viewW = () => VIEW.held ? VIEW.w : innerWidth, viewH = () => VIEW.held ? VIEW.h : innerHeight;
   const W = { ok: false, ready: false, failed: false, tasks: [], pr: 1, slow: 0, cool: 0, fig: true, pageTex: null, lay: null };
   const HOUSE = { lat: 51.75, lon: -2.2 };
   const JT = { cloudIn: 12.0, cloudOut: 19.4, land: 15.6, offA: 18.6, offB: 23.6, cut: 36.7, end: 44 };
@@ -289,16 +290,16 @@
     F.sparks.frustumCulled = false; F.sparks.renderOrder = 4; F.scene.add(F.sparks);
   }
   function lightFire(snap) {
-    const F = W.fire, u = F.u, a = innerWidth / innerHeight, b = btnRect, bx = ((b.left + b.width / 2) / innerWidth * 2 - 1) * a, by = 1 - (b.top + b.height / 2) / innerHeight * 2;
-    u.uAsp.value = a; u.uSx.value = innerWidth / document.documentElement.clientWidth; u.uBtn.value.set(clamp(bx, -a, a), clamp(by, -1, 1)); u.uD.value = 1 / W.lay.tan; u.uDmax.value = Math.hypot(a + Math.abs(u.uBtn.value.x), 1 + Math.abs(u.uBtn.value.y));
+    const F = W.fire, u = F.u, a = viewW() / viewH(), b = btnRect, bx = ((b.left + b.width / 2) / viewW() * 2 - 1) * a, by = 1 - (b.top + b.height / 2) / viewH() * 2;
+    u.uAsp.value = a; u.uSx.value = viewW() / document.documentElement.clientWidth; u.uBtn.value.set(clamp(bx, -a, a), clamp(by, -1, 1)); u.uD.value = 1 / W.lay.tan; u.uDmax.value = Math.hypot(a + Math.abs(u.uBtn.value.x), 1 + Math.abs(u.uBtn.value.y));
     const t = new THREE.CanvasTexture(snap); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; u.tPage.value = t; W.r.initTexture(t);
     const p = F.sparks.geometry.attributes.position; for (let i = 0; i < F.n; i++) { const x = rand(-a, a), y = rand(-1, 1); p.setXYZ(i, x, y, burnAt(x, y) + rand(-.25, .55)); } p.needsUpdate = true; F.on = true;
   }
   function renderFire(t, melt, pulse) {
-    const F = W.fire, u = F.u, c = F.cam, D = 1 / W.lay.tan, go = clamp((t - 8.6) / (FT.cross + .5 - 8.6)), k = ease(clamp((t - 8.6) / 3.9)), b = u.uBtn.value; u.uT.value = t; u.uMelt.value = melt * .62; u.uAlarm.value = pulse; W.fire.sparks.material.uniforms.uPx.value = innerHeight * W.pr / W.lay.tan / 2;
+    const F = W.fire, u = F.u, c = F.cam, D = 1 / W.lay.tan, go = clamp((t - 8.6) / (FT.cross + .5 - 8.6)), k = ease(clamp((t - 8.6) / 3.9)), b = u.uBtn.value; u.uT.value = t; u.uMelt.value = melt * .62; u.uAlarm.value = pulse; W.fire.sparks.material.uniforms.uPx.value = viewH() * W.pr / W.lay.tan / 2;
     const amb = reduce ? 0 : sstep(3, 6, t) * (1 - sstep(8.6, 10, t) * .5) * .006;
     c.position.set(b.x * k + shakeX * .0022 + Math.sin(t * 1.3) * amb, b.y * k + shakeY * .0022 + Math.sin(t * 1.7) * amb, lerp(D, -1.0, Math.pow(go, 2.15))); c.rotation.z = reduce ? 0 : .10 * Math.pow(go, 2) + Math.sin(t * .8) * amb;
-    W.r.render(F.scene, c); if (t > FT.gone) { F.on = false; u.tPage.value.dispose(); u.tPage.value = null; }
+    W.r.render(F.scene, c); if (t > FT.gone) { F.on = false; u.tPage.value.dispose(); u.tPage.value = null; VIEW.held = false; if (VIEW.w !== innerWidth || VIEW.h !== innerHeight) { layoutScreen(); sizeWorld(W.pr); } }
   }
 
   /* ---------- deep space ---------- */
@@ -418,16 +419,16 @@
     }
   }
   function sizeSpace() {
-    const a = innerWidth / innerHeight, G = W.sp; if (!G) return; G.cam.aspect = a; G.su.uAsp.value = a; G.su.uPx.value = 1.15 / innerHeight * Math.max(1, 1.3 / W.pr); G.gu.uPx.value = W.pr; W.fire.cam.aspect = a; W.fire.cam.fov = W.lay.fov; W.fire.cam.updateProjectionMatrix();
+    const a = viewW() / viewH(), G = W.sp; if (!G) return; G.cam.aspect = a; G.su.uAsp.value = a; G.su.uPx.value = 1.15 / viewH() * Math.max(1, 1.3 / W.pr); G.gu.uPx.value = W.pr; W.fire.cam.aspect = a; W.fire.cam.fov = W.lay.fov; W.fire.cam.updateProjectionMatrix();
   }
   function renderSpaceGL(t, dt, tau) {
     const fade = skyFade(t), jt = sinceJump(t), rush = jt > 0 ? Math.pow(clamp(jt / 1.5), 2.4) : 0; if (X.hold && fade < 1) tapUp(); const G = W.sp, r = W.r, sp = S.speed, warp = clamp((sp - .06) / 1.5); S.mx += (S.tx - S.mx) * Math.min(1, dt * 1.5); S.my += (S.ty - S.my) * Math.min(1, dt * 1.5);
-    X.travel += sp * 62 * dt; X.neb += dt * (.006 + sp * .95); const wide = reduce ? 1 : 1 + .75 * ease(warp), tan = W.lay.tan * wide, a = innerWidth / innerHeight;
+    X.travel += sp * 62 * dt; X.neb += dt * (.006 + sp * .95); const wide = reduce ? 1 : 1 + .75 * ease(warp), tan = W.lay.tan * wide, a = viewW() / viewH();
     const n = G.neb.u; n.uAsp.value.set(a * tan / .4663, tan / .4663); n.uM.value.set(S.mx, -S.my); n.uZ.value = X.neb; n.uWarp.value = warp; n.uT.value = t; n.uB.value = lerp(.55, 1, sstep(9, 14, t)) * lerp(1, .42, sstep(2.4, 5.4, jt));  G.fade.value = fade; r.render(G.neb.s, W.fsCam);
     G.cam.fov = Math.atan(tan) * 360 / Math.PI; G.cam.position.set(S.mx * .35, -S.my * .25, 0); G.cam.rotation.set(-S.my * .016, -S.mx * .022, reduce ? 0 : .10 * sstep(12, 15.4, t) * (1 - sstep(15.4, 20, t)) - (reduce ? 0 : .09 * sstep(0, 2.2, jt) * (1 - sstep(2.6, 6, jt)))); G.cam.updateProjectionMatrix(); G.cam.updateMatrixWorld();
     const u = G.su; u.uTr.value = X.travel; u.uLen.value = Math.min(26, .02 + sp * 62 * .20 * warp); u.uT.value = t; u.uWarp.value = warp;
     // the galaxy swims up out of the distance as we slow
-    const ar = 1 - Math.pow(1 - clamp((t - 14.8) / 7.4), 4), gz = lerp(-420, -15.5, ar) + Math.max(0, t - 23) * .055 + rush * 9, port = a < 1; G.gal.visible = t > 14.8 && fade > 0; G.gal.position.set(port ? 1.7 : Math.min(6.4, a * W.lay.tan * 15.5 * .55), port ? 4.6 : 2.7, gz); G.gal.scale.setScalar(port ? .95 : 1.3); G.galSpin.rotation.y = t * .035; G.gu.uA.value = 1.7 * sstep(14.8, 18, t) * fade; G.core.material.opacity = .85 * sstep(14.8, 18, t) * fade; G.gu.uK.value = innerHeight * W.pr / tan / 2 ; 
+    const ar = 1 - Math.pow(1 - clamp((t - 14.8) / 7.4), 4), gz = lerp(-420, -15.5, ar) + Math.max(0, t - 23) * .055 + rush * 9, port = a < 1; G.gal.visible = t > 14.8 && fade > 0; G.gal.position.set(port ? 1.7 : Math.min(6.4, a * W.lay.tan * 15.5 * .55), port ? 4.6 : 2.7, gz); G.gal.scale.setScalar(port ? .95 : 1.3); G.galSpin.rotation.y = t * .035; G.gu.uA.value = 1.7 * sstep(14.8, 18, t) * fade; G.core.material.opacity = .85 * sstep(14.8, 18, t) * fade; G.gu.uK.value = viewH() * W.pr / tan / 2 ; 
     const fz = lerp(620, 0, ar); G.far.forEach(m => { const d = m.userData; m.position.set(d.x, d.y, -d.z - fz + (t - 20) * .25); m.material.opacity = d.o * sstep(15, 20, t) * fade; });
     G.taps.visible = t > 18 && fade > 0; if (t > 18) { updateTaps(t, dt); G.taps.position.z += (rush - (X.rush || 0)) * 8.5; X.rush = rush; } r.render(G.scene, G.cam);
   }
@@ -747,7 +748,7 @@
 
   /* ---------- the monitor ---------- */
   function layoutScreen() {
-    const vw = document.documentElement.clientWidth, iw = innerWidth, vh = innerHeight, asp = vw / vh, { SW, SH } = SCR, TB = 22, CH = 33;
+    const vw = document.documentElement.clientWidth, iw = viewW(), vh = viewH(), asp = vw / vh, { SW, SH } = SCR, TB = 22, CH = 33;
     const cw = Math.min(SW - 44, (SH - TB - 18 - CH - 6) * asp), ch = cw / asp, k = SCR.w / SW;
     const l = Math.round(clamp((SW - cw - 6) / 2 + (cw < 290 ? 40 : 0), 6, SW - cw - 20)), t = Math.round((SH - TB - ch - CH - 6) / 2);
     const cx = l + 4, cy = t + CH + 4, fov = asp < 1 ? 64 : 50, tan = Math.tan(fov * Math.PI / 360);
@@ -817,9 +818,9 @@
 
   /* ---------- compile everything and upload every texture before it is needed ---------- */
   function sizeWorld(pr) {
-    W.pr = pr; W.r.setPixelRatio(pr); W.r.setSize(innerWidth, innerHeight, false); wc.style.width = innerWidth + "px"; wc.style.height = innerHeight + "px"; const a = innerWidth / innerHeight;
+    W.pr = pr; W.r.setPixelRatio(pr); W.r.setSize(viewW(), viewH(), false); wc.style.width = viewW() + "px"; wc.style.height = viewH() + "px"; const a = viewW() / viewH();
     sizeSpace(); W.cam.fov = W.lay.fov; W.cam.aspect = a; W.cam.updateProjectionMatrix();
-    if (!W.glow) return; W.earth.u.uTan.value.set(W.lay.tan * a, W.lay.tan); W.cloud.u.uAsp.value.set(Math.max(a, .6), Math.max(1, .6)); W.glow.material.uniforms.uH.value = innerHeight * pr / 2; W.glow.material.uniforms.uPx.value = pr;
+    if (!W.glow) return; W.earth.u.uTan.value.set(W.lay.tan * a, W.lay.tan); W.cloud.u.uAsp.value.set(Math.max(a, .6), Math.max(1, .6)); W.glow.material.uniforms.uH.value = viewH() * pr / 2; W.glow.material.uniforms.uPx.value = pr;
   }
   const offscreen = f => { const r = W.r; W.rt = W.rt || new THREE.WebGLRenderTarget(64, 48); r.setRenderTarget(W.rt); r.clear(); f(r); r.setRenderTarget(null); };
   async function taskWarmFire() {
@@ -909,5 +910,5 @@
     const late = (performance.now() - st) / 1000; if (late > .05) { J.t0 += late; J.landT += late; }   // if the build ran long, start the clock when it finished
     scoreJourney(J.t0);
   }
-  window.addEventListener("resize", () => { if (running && wc.style.display === "block") { layoutScreen(); sizeWorld(Math.min(W.pr, pixelCap())); } });
+  window.addEventListener("resize", () => { if (running && !VIEW.held && wc.style.display === "block") { layoutScreen(); sizeWorld(Math.min(W.pr, pixelCap())); } });
 

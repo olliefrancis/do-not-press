@@ -70,7 +70,7 @@
   }
 
   function begin() {
-    document.documentElement.style.overflow = "hidden";
+    if (!coarse) document.documentElement.style.overflow = "hidden";   // on phones this would bring the address bar back and resize the page; touch-action holds it still instead
     if (!W.gl3) initSpace(); earthAt = JS; S.speed = .012; X.travel = 0; X.neb = 3.2; resetTaps(); document.documentElement.classList.add("live");
     W.eased = false; W.slow = 16; W.cool = 1; W.sharp = false;
     spc.style.display = "block"; emc.style.display = "block"; dimEl.style.display = "none"; grade.style.display = "block";
@@ -100,26 +100,29 @@
     const tClick = performance.now();
     await frames(2);
     let snap = null;
+    btnRect = btn.getBoundingClientRect(); VIEW.w = innerWidth; VIEW.h = innerHeight; VIEW.held = true;     // the fire is staged against exactly what was on screen at this moment
     try {
       if (window.html2canvas) {
-        snap = await html2canvas(document.body, {
+        const shot = {
           backgroundColor: "#bdbdbd", logging: false, useCORS: false,
           scale: Math.min(window.devicePixelRatio || 1, 2),
-          x: window.scrollX, y: window.scrollY,
-          width: document.documentElement.clientWidth, height: innerHeight,
-          windowWidth: document.documentElement.clientWidth, windowHeight: innerHeight,
-          ignoreElements: snapIgnore
-        });
+          x: 0, y: window.scrollY, scrollX: 0, scrollY: 0,
+          width: document.documentElement.clientWidth, height: VIEW.h,
+          windowWidth: document.documentElement.clientWidth, windowHeight: VIEW.h,
+          ignoreElements: snapIgnore,
+          // the copy can be laid out a little differently (larger text settings, for one), so line it up on the button itself
+          onclone: d => { const r = d.getElementById("doNotPress").getBoundingClientRect(), v = d.defaultView; shot.x = r.left + v.scrollX - btnRect.left; shot.y = r.top + v.scrollY - btnRect.top; }
+        };
+        snap = await html2canvas(document.body, shot);
         dimCanvas(snap, dimFor(loops));
       }
     } catch (e) { console.warn("Snapshot failed, using fallback:", e); snap = null; }
-    btnRect = btn.getBoundingClientRect();
     if (!W.fireReady && !W.failed) { if (!W.ok) worldInit(); W.rush = true; const lim = performance.now() + 4000; while (!W.fireReady && !W.failed && performance.now() < lim) await wait(20); W.rush = false; }
     await captureNext();                             // normally already done while the page was idle
     const elapsed = performance.now() - tClick;
     if (elapsed < 900) await wait(900 - elapsed);   // the dramatic pause
 
-    W.gl3 = !!(snap && W.fireReady && !W.failed && !W.lost);
+    W.gl3 = VIEW.held = !!(snap && W.fireReady && !W.failed && !W.lost);
     if (W.gl3) {
       mode = "fire"; layoutScreen(); wc.style.transition = "none"; wc.style.opacity = 1; wc.style.display = "block"; sizeWorld(Math.min(window.devicePixelRatio || 1, 2)); lightFire(snap);
     } else if (snap && initGL(snap)) {
@@ -157,7 +160,7 @@
     E.list = []; E.ctx.clearRect(0, 0, emc.width, emc.height);
     dlgLayer.innerHTML = ""; D.list = []; story.innerHTML = ""; corner.classList.remove("on"); muteBtn.style.display = "none";
     tapc.style.display = "none"; G.list = []; hint.classList.remove("on"); J.on = J.live = false;
-    document.documentElement.classList.remove("live"); X.hold = null; if (W.fire) W.fire.on = false;
+    document.documentElement.classList.remove("live"); X.hold = null; VIEW.held = false; if (W.fire) W.fire.on = false;
     releaseAwake(); redwash.style.opacity = 0; page.style.cssText = ""; page.querySelector(".wrap").style.cssText = "";
     fbParts.forEach(p => p.el.style.cssText = ""); fbParts = [];
   }
