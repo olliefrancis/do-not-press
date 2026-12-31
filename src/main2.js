@@ -43,7 +43,7 @@
     else if (t < 20.4) sp = lerp(1.8, .03, easeOut((t - 15.7) / 4.7));
     else {                                                            // "Take a moment.", a breath, then one more jump
       const w = sinceJump(t); sp = w < 0 ? .03 : w < 1.7 ? lerp(.03, 1.8, Math.pow(w / 1.7, 2.2)) : w < 2.7 ? 1.8 : w < 6 ? lerp(1.8, .05, easeOut((w - 2.7) / 3.3)) : .05;
-      if (w >= 0 && !loop.jumped) { loop.jumped = true; if (w < 1 && A.ctx) sfxWhoosh(A.ctx.currentTime, 6.5); }
+      if (w >= 0 && !loop.jumped) { loop.jumped = true; if (w < 1 && A.ctx) sfxDrift(A.ctx.currentTime, 7.5); }
     }
     S.speed = reduce ? Math.min(sp, .3) : sp;
     if (W.gl3) { if (spc.style.display !== "none") spc.style.display = "none"; } else if (tau < 12.4) { renderSpace(dt); S.blank = false; }          // once Earth fills the frame there is nothing left to draw behind it
@@ -158,7 +158,7 @@
   function clearStage() {
     glc.style.display = "none"; glc.style.transform = "none"; spc.style.display = "none"; emc.style.display = "none"; grade.style.display = "none";
     E.list = []; E.ctx.clearRect(0, 0, emc.width, emc.height);
-    dlgLayer.innerHTML = ""; D.list = []; story.innerHTML = ""; corner.classList.remove("on"); muteBtn.style.display = "none";
+    dlgLayer.innerHTML = ""; D.list = []; story.innerHTML = ""; muteBtn.style.display = "none";
     tapc.style.display = "none"; G.list = []; hint.classList.remove("on"); J.on = J.live = false;
     document.documentElement.classList.remove("live"); X.hold = null; VIEW.held = false; if (W.fire) W.fire.on = false;
     releaseAwake(); redwash.style.opacity = 0; page.style.cssText = ""; page.querySelector(".wrap").style.cssText = "";

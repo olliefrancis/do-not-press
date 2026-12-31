@@ -143,8 +143,6 @@
   .line.big { font-size: clamp(56px, 13vw, 170px); font-style: italic; }
   .line.on { opacity: 1; filter: blur(0); scale: 1; }
   .line.off { opacity: 0; filter: blur(10px); transition: opacity 1.6s ease, filter 1.6s ease; }
-  #corner { position: fixed; left: 16px; bottom: 14px; z-index: 8; font: 11px "Courier New", monospace; color: rgba(200,210,255,.55); letter-spacing: 1px; opacity: 0; transition: opacity 3s; pointer-events: none; }
-  #corner.on { opacity: 1; }
 
 
   /* ---------- THE WORLD ---------- */
@@ -326,7 +324,6 @@
 <canvas id="embers"></canvas>
 <div id="dialogs"></div>
 <div id="story"></div>
-<div id="corner">visitor no. 000417 &middot; location: everywhere</div>
 <canvas id="world"></canvas>
 <div id="dim"></div>
 <div id="grade"><div id="grain"></div></div>
@@ -353,7 +350,7 @@ const EARTH_IMG = {"day": "data:image/webp;base64,UklGRno1AgBXRUJQVlA4IG41AgAQTw
   const $ = s => document.querySelector(s);
   const page = $("#page"), btn = $("#doNotPress"), sub = $("#noticeSub");
   const glc = $("#melt"), spc = $("#space"), emc = $("#embers"), redwash = $("#redwash");
-  const dlgLayer = $("#dialogs"), story = $("#story"), corner = $("#corner");
+  const dlgLayer = $("#dialogs"), story = $("#story");
   const wc = $("#world"), grade = $("#grade"), flash = $("#flash"), muteBtn = $("#mute");
   const tapc = $("#tapfx"), hint = $("#hint"), nosleep = $("#nosleep");
   hint.textContent = matchMedia("(pointer: coarse)").matches ? "tap anywhere to make a star" : "click anywhere to make a star";
@@ -493,12 +490,6 @@ const EARTH_IMG = {"day": "data:image/webp;base64,UklGRno1AgBXRUJQVlA4IG41AgAQTw
       o.connect(g).connect(A.bellBus); o.start(t); o.stop(t + 5.2);
     });
   }
-  function sfxWind(t0, dur) {
-    const c = A.ctx; if (!c) return;
-    const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
-    f.type = "bandpass"; f.Q.value = .7; f.frequency.setValueAtTime(350, t0); f.frequency.linearRampToValueAtTime(900, t0 + dur * .5); f.frequency.linearRampToValueAtTime(300, t0 + dur);
-    env(g, t0, [[0, 0], [dur * .3, .5], [dur * .7, .4], [dur, 0]]); n.connect(f).connect(g).connect(A.master); n.start(t0); n.stop(t0 + dur + .1);
-  }
   function sfxCrickets(t0, dur) {
     const c = A.ctx; if (!c) return;
     for (let t = t0 + .3; t < t0 + dur; t += rand(.5, 1.1)) {
@@ -574,11 +565,30 @@ const EARTH_IMG = {"day": "data:image/webp;base64,UklGRno1AgBXRUJQVlA4IG41AgAQTw
     const c = A.ctx; if (!c) return; const h = noiseSrc(), hf = c.createBiquadFilter(), hg = c.createGain(); hf.type = "bandpass"; hf.frequency.value = 240; hf.Q.value = 3; env(hg, t0, [[0, 0], [.3, .05], [dur - .4, .07], [dur, 0]]); h.connect(hf).connect(hg).connect(A.master); h.start(t0); h.stop(t0 + dur + .05);
     for (let t = t0 + .1; t < t0 + dur;) { const run = 2 + Math.floor(Math.random() * 9); for (let i = 0; i < run && t < t0 + dur; i++, t += rand(.018, .042)) { const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "bandpass"; f.Q.value = 5; f.frequency.value = rand(900, 1700); g.gain.setValueAtTime(rand(.08, .20), t); g.gain.exponentialRampToValueAtTime(.0006, t + .014); n.connect(f).connect(g).connect(A.master); n.start(t, Math.random()); n.stop(t + .02); } t += rand(.04, .22); }
   }
+  function sfxDrift(t0, dur) {                             // the second jump: a long breath out rather than a rush
+    const c = A.ctx; if (!c) return; const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "lowpass"; f.Q.value = .3; f.frequency.setValueAtTime(160, t0); f.frequency.linearRampToValueAtTime(720, t0 + dur * .38); f.frequency.linearRampToValueAtTime(140, t0 + dur);
+    env(g, t0, [[0, 0], [dur * .34, .16], [dur * .6, .10], [dur, 0]]); n.connect(f).connect(g); g.connect(A.master); g.connect(verb()); n.start(t0); n.stop(t0 + dur + .1);
+    [220, 329.63, 440, 493.88, 659.25].forEach((fr, i) => { const o = c.createOscillator(), og = c.createGain(), d = i * .22; o.frequency.value = fr; o.detune.value = i % 2 ? 4 : -4; env(og, t0 + d, [[0, 0], [dur * .36, .034 - i * .004], [dur * .62, .022 - i * .003], [dur, 0]]); o.connect(og); og.connect(verb()); o.start(t0 + d); o.stop(t0 + d + dur + .1); });
+  }
+  function sfxGusts(t0, dur) {                             // wind that wanders, in two voices
+    const c = A.ctx; if (!c) return; [[230, 520, .8, .95, -.35], [620, 1250, 5, .17, .4]].forEach(([lo, hi, q, vol, pan], k) => {
+      const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(), pts = [[0, 0]]; f.type = "bandpass"; f.Q.value = q; f.frequency.setValueAtTime(lo, t0);
+      for (let t = 1.4 + k * .7; t < dur - 2.5; t += rand(1.1, 2.4)) { const s = Math.random(), shape = Math.sin(Math.PI * Math.min(1, .15 + t / dur * .85)); pts.push([t, vol * (.35 + .65 * s) * (.4 + .6 * shape)]); f.frequency.linearRampToValueAtTime(lerp(lo, hi, s), t0 + t); }
+      pts.push([dur, 0]); env(g, t0, pts); n.connect(f).connect(g); panTo(g, pan, A.master); n.start(t0, k * .7); n.stop(t0 + dur + .1); });
+  }
+  function sfxRain(t0, dur) {
+    const c = A.ctx; if (!c) return; const n = noiseSrc(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain(); hp.type = "highpass"; hp.frequency.value = 1400; lp.type = "lowpass"; lp.frequency.value = 6500; env(g, t0, [[0, 0], [dur * .35, .058], [dur * .6, .048], [dur, 0]]); n.connect(hp).connect(lp).connect(g).connect(A.master); n.start(t0); n.stop(t0 + dur + .1);
+  }
+  function sfxThunder(t0, dur) {                           // a long way off
+    const c = A.ctx; if (!c) return; const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "lowpass"; f.Q.value = .4; f.frequency.setValueAtTime(240, t0); f.frequency.exponentialRampToValueAtTime(65, t0 + dur);
+    const pts = [[0, 0], [.18, 1.5]]; for (let t = .55; t < dur - .8; t += rand(.28, .6)) pts.push([t, rand(.5, 1.6) * (1 - t / dur)]); pts.push([dur, 0]); env(g, t0, pts); n.connect(f).connect(g); g.connect(A.master); const wet = c.createGain(); wet.gain.value = .5; g.connect(wet); wet.connect(verb()); n.start(t0); n.stop(t0 + dur + .1);
+  }
   function sfxPop(t0) { const c = A.ctx; if (!c) return; sfxThunk(t0, .35, 0); const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "bandpass"; f.frequency.value = 3200; g.gain.setValueAtTime(.4, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .03); n.connect(f).connect(g).connect(A.master); n.start(t0); n.stop(t0 + .05); }
   function scoreJourney(jt0) {
     const c = A.ctx; if (!c) return; const now = (performance.now() - T0) / 1000, at = x => c.currentTime + jt0 + x - now, go = (x, f) => { if (at(x) > c.currentTime - .02) f(Math.max(c.currentTime, at(x))); };
-    go(.3, t => sfxGroan(t, 9, 55, .22)); go(9.2, t => sfxWhoosh(t, 6.5)); go(12, t => sfxWind(t, 8)); go(15.0, t => sfxGroan(t, 5, 38, .5));
-    for (let i = 0; i < SECTORS; i++) go(sectorOff(i), t => sfxThunk(t, .16 + i * .055, i % 2 ? .6 - i * .06 : -.6 + i * .06));
+    // coming down through the weather, and nothing else
+    if (A.padOut) A.padOut.gain.setTargetAtTime(0, Math.max(c.currentTime, at(6.5)), 1.6);
+    go(8.5, t => sfxGusts(t, 18)); go(13.2, t => sfxRain(t, 7.5)); go(15.1, t => sfxThunder(t, 6)); if (A.padOut) A.padOut.gain.setTargetAtTime(.10, Math.max(c.currentTime, at(26)), 2.2);
     go(24.4, t => sfxCrickets(t, 9)); go(25.6, sfxOwl); go(26, t => sfxMusicBox(t, 10)); go(28.6, sfxCreak); go(30.4, t => sfxThunk(t, .12, .3)); go(33.1, t => sfxZap(t - .25 > c.currentTime ? t - .25 : t, .25));
     go(33.4, t => sfxBreath(t, 1, .09)); go(27, t => sfxHum(t, JT.end - 27)); go(35.55, t => sfxZap(t, .12));
     go(JT.cut, t => { sfxZap(t, .5); sfxThunk(t, .75, 0); sfxGroan(t, 5, 31, .75); }); go(JT.cut + 1.02, t => sfxZap(t, .1)); go(38, sfxCreak); go(37.8, t => sfxTicks(t, t + JT.end - 38.2)); go(39.2, t => sfxBreath(t, 1, .17));
@@ -819,7 +829,7 @@ void main(){
   const VIEW = { w: 0, h: 0, held: false }, viewW = () => VIEW.held ? VIEW.w : innerWidth, viewH = () => VIEW.held ? VIEW.h : innerHeight;
   const W = { ok: false, ready: false, failed: false, tasks: [], pr: 1, slow: 0, cool: 0, fig: true, pageTex: null, lay: null };
   const HOUSE = { lat: 51.75, lon: -2.2 };
-  const JT = { cloudIn: 12.0, cloudOut: 19.4, land: 15.6, offA: 18.6, offB: 23.6, cut: 36.7, end: 44 };
+  const JT = { cloudIn: 12.0, cloudOut: 19.4, land: 15.6, cut: 36.7, end: 44 };
   const SCR = { SW: 440, SH: 330, w: .40, h: .30, x: -2, y: 1.12, z: -3.5 };
   const WIN = { x: -2, y: 1.5, w: 1.5, h: 1.25 };
 
@@ -879,7 +889,7 @@ void main(){
   const EARTH_FS = `
     varying vec2 vN;
     uniform sampler2D tDay,tNight,tCloud,tTopo,tDayUK,tNightUK,tNoise;
-    uniform vec2 uTan; uniform float uDist,uAlpha,uTime,uOff,uHome,uClose; uniform mat3 uRot; uniform vec3 uSun,uHouse;
+    uniform vec2 uTan; uniform float uDist,uAlpha,uTime,uClose; uniform mat3 uRot; uniform vec3 uSun;
     const float PI=3.14159265;
     void main(){
       vec3 rd=normalize(vec3(vN*uTan,-1.)), ro=vec3(0.,0.,uDist);
@@ -919,18 +929,13 @@ void main(){
         vec3 V=uRot*(-rd), Hh=normalize(uSun+V); c+=vec3(1.,.86,.66)*pow(max(dot(e,Hh),0.),60.)*water*.75*dayK*(1.-cl);
         vec3 dusk=vec3(1.,.38,.16)*exp(-pow((s-.03)*8.,2.));
         c=mix(c,(vec3(.98)*max(s+.06,0.)*1.12+dusk*.32),cl*.92); c+=dusk*.05;
-        // night side: cold moonlight, and the lights, which go out from the far side of the world inwards
+        // night side: cold moonlight and city lights
         float moon=.5+.5*dot(n,normalize(vec3(-.5,.55,.6)));
         vec3 nt=(day*vec3(.05,.085,.13)+vec3(.0,.003,.008))*moon; nt=mix(nt,vec3(.075,.10,.135)*moon*(.5+.8*det),cl*.85);
-        float ang=acos(clamp(dot(e,uHouse),-1.,1.)); float edge=ang+ (grain-.5)*.34*min(1.,ang*3.);
-        float on=1.-smoothstep(uOff-.05*min(1.,uOff*4.),uOff,edge);
-        float last=smoothstep(uOff-.32,uOff,edge)*on;                  // flare just before dying
-        nt+=vec3(1.,.66,.30)*(ng*1.5+ng*ng*1.6)*on*(1.-cl*.8)*(1.+last*1.4*step(.45,h21(floor(ll*3.)+floor(uTime*11.))));
+        nt+=vec3(1.,.66,.30)*(ng*1.5+ng*ng*1.6)*(1.-cl*.8);
         c=mix(nt,c,dayK);
         float fr=pow(1.-max(dot(n,-rd),0.),3.);
         c=mix(c,vec3(.28,.52,1.)*(.05+1.05*smoothstep(-.3,.5,s)),fr*.72);
-        // the one light nobody switched off
-        float hd=ang/(uDist-1.)/(uTan.y*.012); c+=vec3(1.,.72,.38)*uHome*(exp(-hd*hd)*1.6+.32*exp(-hd*.9));
         col=c;
       }
       vec3 o=mix(air,col,disc); float a=max(disc,clamp(max(air.r,max(air.g,air.b)),0.,1.));
@@ -979,7 +984,7 @@ void main(){
 
   /* ---------- setup ---------- */
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-  const U = { t: { value: 0 }, tau: { value: 0 }, lamp: { value: 1 }, mon: { value: 1 }, noise: { value: null } };
+  const U = { fog: { value: 0 }, t: { value: 0 }, tau: { value: 0 }, lamp: { value: 1 }, mon: { value: 1 }, noise: { value: null } };
   const pixelCap = () => { const d = Math.min(window.devicePixelRatio || 1, 2); return Math.min(d, Math.sqrt(2.3e6 / (innerWidth * innerHeight))); };
 
   function worldInit() {
@@ -1020,7 +1025,7 @@ void main(){
     W.dayTex = T.day;
     const val = v => ({ value: v });
     W.earth = fsPass(EARTH_FS, { tDay: val(T.day), tNight: val(T.night), tCloud: val(T.cloud), tTopo: val(T.topo), tDayUK: val(T.dayUK), tNightUK: val(T.nightUK), tNoise: U.noise,
-      uTan: val(new THREE.Vector2()), uDist: val(300), uAlpha: val(0), uTime: U.t, uOff: val(9), uHome: val(0), uClose: val(0), uRot: val(new THREE.Matrix3()), uSun: val(v3(14, 122)), uHouse: val(v3(HOUSE.lat, HOUSE.lon)) },
+      uTan: val(new THREE.Vector2()), uDist: val(300), uAlpha: val(0), uTime: U.t, uClose: val(0), uRot: val(new THREE.Matrix3()), uSun: val(v3(14, 122)) },
       { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
     W.cloud = fsPass(CLOUD_FS, { tNoise: U.noise, uAsp: val(new THREE.Vector2()), uZ: val(0), uCover: val(0), uBase: val(0), uFlash: val(0), uTime: U.t },
       { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
@@ -1303,12 +1308,9 @@ void main(){
   }
 
   /* ---------- the town, sector by sector ---------- */
-  const SECTORS = 9, sectorOff = i => lerp(JT.offA, JT.offB, Math.pow(i / (SECTORS - 1), .92));
-  const GLOW_VS = `attribute vec3 aCol; attribute vec2 aInfo; uniform float uTau,uH,uPx; varying vec3 vC; varying float vA;
-    void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); float dist=max(-mv.z,.1), s=aInfo.x*uH*projectionMatrix[1][1]/dist; float mn=2.1*uPx;
-      gl_PointSize=clamp(s,mn,110.*uPx); vA=min(1.,.35+.65*s/mn); 
-      float q=uTau-aInfo.y, on=q<0.?1.:(q<.42?step(.5,fract(sin(floor(uTau*17.)*12.9+aInfo.y*91.)*43758.5))*.9:0.);
-      vA*=on*exp(-dist*.00006); vC=aCol; gl_Position=projectionMatrix*mv; if(on<=0.) gl_Position=vec4(2.,2.,2.,1.); }`;
+    const GLOW_VS = `attribute vec3 aCol; attribute float aS; uniform float uH,uPx,uFog; varying vec3 vC; varying float vA;
+    void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); float dist=max(-mv.z,.1), s=aS*uH*projectionMatrix[1][1]/dist; float mn=2.1*uPx;
+      gl_PointSize=clamp(s,mn,110.*uPx); vA=min(1.,.35+.65*s/mn)*exp(-dist*uFog*.8); vC=aCol; gl_Position=projectionMatrix*mv; }`;
   const GLOW_FS = `varying vec3 vC; varying float vA; void main(){ vec2 p=gl_PointCoord*2.-1.; float r=dot(p,p); if(r>1.)discard; float g=exp(-r*5.)*.75+exp(-r*42.)*1.3; gl_FragColor=vec4(vC*g*vA,1.); }`;
   // Towns grown the way real ones are: main roads leave the centre and wander a little, side streets
   // leave them near right angles, and each stops at the first road it meets or ends as a cul-de-sac.
@@ -1340,35 +1342,33 @@ void main(){
     return { segs, near };
   }
   function taskTown() {
-    const R = seeded(4117), pos = [], col = [], inf = [], road = [], rUv = [], rInf = [], homes = [];
+    const R = seeded(4117), pos = [], col = [], inf = [], road = [], rUv = [], homes = [];
     const towns = [[820, -1050, 1250, 105, .4], [-2700, 900, 620, 100, 1.1], [2900, 1500, 760, 105, .2], [-1700, -3100, 900, 110, .8], [3600, -2900, 1100, 115, 1.3], [-4200, -1500, 700, 110, .1], [300, 3900, 800, 110, .9]];
-    const far = 2700;
-    const off = (x, z) => { const s = Math.floor(clamp(1 - Math.hypot(x, z) / far + (R() < .12 ? .1 : 0), 0, .999) * SECTORS); return [s, sectorOff(s)]; };
-    const lamp = (x, y, z, c, s, o) => { pos.push(x, y, z); col.push(c[0], c[1], c[2]); inf.push(s, o); };
-    const strip = (x1, z1, x2, z2, w, o) => { const dx = x2 - x1, dz = z2 - z1, l = Math.hypot(dx, dz) || 1, nx = -dz / l * w, nz = dx / l * w, y = .6;
-      [[x1 + nx, z1 + nz, 1], [x1 - nx, z1 - nz, -1], [x2 + nx, z2 + nz, 1], [x2 + nx, z2 + nz, 1], [x1 - nx, z1 - nz, -1], [x2 - nx, z2 - nz, -1]].forEach(v => { road.push(v[0], y, v[1]); rUv.push(v[2]); rInf.push(o); }); };
+    const lamp = (x, y, z, c, s) => { pos.push(x, y, z); col.push(c[0], c[1], c[2]); inf.push(s); };
+    const strip = (x1, z1, x2, z2, w) => { const dx = x2 - x1, dz = z2 - z1, l = Math.hypot(dx, dz) || 1, nx = -dz / l * w, nz = dx / l * w, y = .6;
+      [[x1 + nx, z1 + nz, 1], [x1 - nx, z1 - nz, -1], [x2 + nx, z2 + nz, 1], [x2 + nx, z2 + nz, 1], [x1 - nx, z1 - nz, -1], [x2 - nx, z2 - nz, -1]].forEach(v => { road.push(v[0], y, v[1]); rUv.push(v[2]); }); };
     towns.forEach(([cx, cz, rad, b, rot], ti) => {
       const net = growTown(R, cx, cz, rad, b, rot);
       for (const s of net.segs) {
-        const [x1, z1, x2, z2, major] = s, l = Math.hypot(x2 - x1, z2 - z1); if (l < 6) continue; const dx = (x2 - x1) / l, dz = (z2 - z1) / l, [, o] = off((x1 + x2) / 2, (z1 + z2) / 2);
-        strip(x1 - dx * 4, z1 - dz * 4, x2 + dx * 4, z2 + dz * 4, major ? 13 : 8.5, o);
-        const gap = major ? 30 : 36, st = Math.max(1, Math.round(l / gap)); for (let k = 0; k < st; k++) { if (ti && k % 2) continue; const u = (k + .5) / st, sd = (k % 2 ? 1 : -1) * (major ? 5 : 3); lamp(lerp(x1, x2, u) - dz * sd, 7, lerp(z1, z2, u) + dx * sd, major ? [1, .74, .45] : [1, .56, .21], major ? 17 : 12, o + R() * .1); }
+        const [x1, z1, x2, z2, major] = s, l = Math.hypot(x2 - x1, z2 - z1); if (l < 6) continue; const dx = (x2 - x1) / l, dz = (z2 - z1) / l;
+        strip(x1 - dx * 4, z1 - dz * 4, x2 + dx * 4, z2 + dz * 4, major ? 13 : 8.5);
+        const gap = major ? 30 : 36, st = Math.max(1, Math.round(l / gap)); for (let k = 0; k < st; k++) { if (ti && k % 2) continue; const u = (k + .5) / st, sd = (k % 2 ? 1 : -1) * (major ? 5 : 3); lamp(lerp(x1, x2, u) - dz * sd, 7, lerp(z1, z2, u) + dx * sd, major ? [1, .74, .45] : [1, .56, .21], major ? 17 : 12); R(); }
         for (let d = 12; d < l - 6; d += 15 + R() * 5) for (const sd of [-1, 1]) {
           if (R() < .16) continue; const back = (major ? 17 : 13) + R() * 3, x = x1 + dx * d - dz * back * sd, z = z1 + dz * d + dx * back * sd; if (net.near(x, z, 10)) continue;
           if (ti === 0) homes.push([x, z, Math.atan2(-dz, dx), .74 + R() * .34]);
-          if (R() < .17) lamp(x, 3, z, R() < .15 ? [.55, .75, 1] : [1, .80, .52], 4.5, o - R() * 1.5);
+          if (R() < .17) lamp(x, 3, z, R() < .15 ? [.55, .75, 1] : [1, .80, .52], 4.5), R();
         }
       }
     });
-    for (let i = 0; i < 46; i++) { const a = R() * 6.28, r = 160 + R() * 1500, x = Math.cos(a) * r, z = Math.sin(a) * r; lamp(x, 3, z, [1, .74, .44], 9, sectorOff(SECTORS - 2) + R() * 1.6); homes.push([x + 4, z + 4, R() * 6, 1.3]); }
-    W.stats = { lamps: inf.length / 2, homes: homes.length, ms: 0 };
-    lamp(-2, 1.6, 1.5, [1, .70, .36], 9, 1e9);                      // number 41
-    const gl = new THREE.BufferGeometry(); gl.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gl.setAttribute("aCol", new THREE.Float32BufferAttribute(col, 3)); gl.setAttribute("aInfo", new THREE.Float32BufferAttribute(inf, 2));
-    const gm = new THREE.ShaderMaterial({ vertexShader: GLOW_VS, fragmentShader: GLOW_FS, uniforms: { uTau: U.tau, uH: { value: 500 }, uPx: { value: 1 } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
+    for (let i = 0; i < 46; i++) { const a = R() * 6.28, r = 160 + R() * 1500, x = Math.cos(a) * r, z = Math.sin(a) * r; lamp(x, 3, z, [1, .74, .44], 9); R(); homes.push([x + 4, z + 4, R() * 6, 1.3]); }
+    W.stats = { lamps: inf.length, homes: homes.length, ms: 0 };
+    lamp(-2, 1.6, 1.5, [1, .70, .36], 9);                      // number 41
+    const gl = new THREE.BufferGeometry(); gl.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gl.setAttribute("aCol", new THREE.Float32BufferAttribute(col, 3)); gl.setAttribute("aS", new THREE.Float32BufferAttribute(inf, 1));
+    const gm = new THREE.ShaderMaterial({ vertexShader: GLOW_VS, fragmentShader: GLOW_FS, uniforms: { uFog: U.fog, uH: { value: 500 }, uPx: { value: 1 } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
     W.glow = new THREE.Points(gl, gm); W.glow.frustumCulled = false;
-    const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(road, 3)); rg.setAttribute("aS", new THREE.Float32BufferAttribute(rUv, 1)); rg.setAttribute("aOff", new THREE.Float32BufferAttribute(rInf, 1));
-    const rm = new THREE.ShaderMaterial({ uniforms: { uTau: U.tau }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      vertexShader: `attribute float aS,aOff; uniform float uTau; varying float vS,vO; void main(){ vS=aS; vO=1.-step(aOff,uTau); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); if(vO<=0.)gl_Position=vec4(2.,2.,2.,1.); }`,
+    const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(road, 3)); rg.setAttribute("aS", new THREE.Float32BufferAttribute(rUv, 1));
+    const rm = new THREE.ShaderMaterial({ uniforms: { uFog: U.fog }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      vertexShader: `attribute float aS; uniform float uFog; varying float vS,vO; void main(){ vS=aS; vec4 mv=modelViewMatrix*vec4(position,1.); vO=exp(-max(-mv.z,0.)*uFog*.8); gl_Position=projectionMatrix*mv; }`,
       fragmentShader: `varying float vS,vO; void main(){ float g=1.-abs(vS); gl_FragColor=vec4(vec3(1.,.50,.17)*g*g*.30*vO,1.); }` });
     W.roads = new THREE.Mesh(rg, rm); W.roads.frustumCulled = false;
     // little dark houses under the lamps
@@ -1673,7 +1673,7 @@ void main(){
       const x2 = x.clone().multiplyScalar(Math.cos(ro)).addScaledVector(y, Math.sin(ro)), y2 = y.clone().multiplyScalar(Math.cos(ro)).addScaledVector(x, -Math.sin(ro)); void lat;
       u.uRot.value.set(x2.x, y2.x, z.x, x2.y, y2.y, z.y, x2.z, y2.z, z.z);
       u.uDist.value = 1 + Math.exp(K.alt(tau)); u.uAlpha.value = sstep(0, 1.6, tau); u.uClose.value = sstep(11, 14, tau) * .9;
-      u.uOff.value = lerp(3.3, .0, Math.pow(sstep(7.6, 12.0, tau), .8)); u.uHome.value = sstep(9.4, 11.5, tau) * (.86 + .14 * Math.sin(t * 7)); r.render(W.earth.s, W.fsCam);
+      r.render(W.earth.s, W.fsCam);
     }
     if (tau > JT.land) {
       const c = W.cam, sway = reduce ? 0 : sstep(27, 30, tau) * (1 - sstep(41, 43, tau)), alt = Math.exp(K.y(tau)), breath = Math.sin(t * 1.9);
@@ -1681,7 +1681,7 @@ void main(){
       c.rotation.order = "YXZ"; c.rotation.set((K.pitch(tau) + breath * .16 * sway) * Math.PI / 180, K.yaw(tau) + Math.sin(t * .7) * .006 * sway, (K.roll(tau) + Math.sin(t * .6) * .35 * sway) * (reduce ? 0 : 1) * Math.PI / 180);
       c.near = tau > 38 ? .02 : clamp(alt * .06, .04, 60); c.far = clamp(alt * 9, 900, 32000); c.updateProjectionMatrix();
       const inside = tau > 39.2; W.outside.visible = !inside; W.pane.visible = W.cat.visible = !inside; W.room.visible = alt < 130;
-      W.scene.fog.density = Math.min(.021, .34 / (alt + 13)); W.scene.fog.color.setRGB(.040, .061, .078);
+      W.scene.fog.density = U.fog.value = Math.min(.021, .34 / (alt + 13)); W.scene.fog.color.setRGB(.040, .061, .078);
       const lv = lightLevel(tau, t), cut = tau > JT.cut; roomU.uLamp.value = lv; W.lampBulb.material.color.setRGB(lv, lv * .84, lv * .6); W.spill.intensity = 2.6 * lv + .10; 
       const mf = (.94 + .06 * Math.sin(t * 31) * Math.sin(t * 5.3)) * (tau > JT.cut + .1 && tau < JT.cut + .3 ? .12 : 1); roomU.uMon.value = mf; const calm = sstep(41.4, 43.3, tau);
       const su = W.screen.material.uniforms; su.uB.value = lerp(mf, 1, calm); su.uCrt.value = 1 - sstep(41.6, JT.end - .25, tau); su.uTear.value = (tau > JT.cut && tau < JT.cut + 1.1) ? 1 : (tau > 40.2 && tau < 40.42 ? .5 : 0); roomU.uGain.value = lerp(2.3, 1.45, sstep(33, 38, tau)); roomU.uFade.value = 1 - .75 * sstep(41.5, 43.5, tau);
@@ -1695,7 +1695,7 @@ void main(){
       W.gate.rotation.y = -(.55 + .5 * sstep(28, 33, tau) + Math.sin(t * .8) * .03);
       const bl = (t % 4.7) < .14 ? .1 : 1, eo = sstep(31, 32.2, tau) * bl; W.eyes.scale.y = Math.max(.02, eo); W.eyes.visible = eo > .02;
       W.pane.material.opacity = .9 * sstep(-.15, .35, c.position.z); const ma = sstep(24.5, 28.5, tau); W.mist.forEach((m, i) => { m.visible = ma > .01; m.material.uniforms.uA.value = ma * [.54, .46, .30][i]; });
-      W.grass.visible = alt < 60; W.homes.visible = alt > 45; W.glow.visible = tau < 29; W.roads.visible = tau < JT.offB + 1;
+      W.grass.visible = alt < 60; W.homes.visible = alt > 45; W.glow.visible = tau < 29; W.roads.visible = tau < 30;
       r.render(W.scene, c);
     }
     if (tau > JT.cloudIn && tau < JT.cloudOut) {
@@ -1868,7 +1868,6 @@ void main(){
       if (l.state === 0 && t >= l.at) { l.el.classList.add("on"); l.state = 1; }
       if (l.state === 1 && t >= l.out) { l.el.classList.add("off"); l.state = 2; }
     }
-    corner.classList.toggle("on", t > 33 && t < 41);
   }
 
   /* ---------------- DOM fallback ---------------- */
@@ -1936,7 +1935,7 @@ void main(){
     else if (t < 20.4) sp = lerp(1.8, .03, easeOut((t - 15.7) / 4.7));
     else {                                                            // "Take a moment.", a breath, then one more jump
       const w = sinceJump(t); sp = w < 0 ? .03 : w < 1.7 ? lerp(.03, 1.8, Math.pow(w / 1.7, 2.2)) : w < 2.7 ? 1.8 : w < 6 ? lerp(1.8, .05, easeOut((w - 2.7) / 3.3)) : .05;
-      if (w >= 0 && !loop.jumped) { loop.jumped = true; if (w < 1 && A.ctx) sfxWhoosh(A.ctx.currentTime, 6.5); }
+      if (w >= 0 && !loop.jumped) { loop.jumped = true; if (w < 1 && A.ctx) sfxDrift(A.ctx.currentTime, 7.5); }
     }
     S.speed = reduce ? Math.min(sp, .3) : sp;
     if (W.gl3) { if (spc.style.display !== "none") spc.style.display = "none"; } else if (tau < 12.4) { renderSpace(dt); S.blank = false; }          // once Earth fills the frame there is nothing left to draw behind it
@@ -2051,7 +2050,7 @@ void main(){
   function clearStage() {
     glc.style.display = "none"; glc.style.transform = "none"; spc.style.display = "none"; emc.style.display = "none"; grade.style.display = "none";
     E.list = []; E.ctx.clearRect(0, 0, emc.width, emc.height);
-    dlgLayer.innerHTML = ""; D.list = []; story.innerHTML = ""; corner.classList.remove("on"); muteBtn.style.display = "none";
+    dlgLayer.innerHTML = ""; D.list = []; story.innerHTML = ""; muteBtn.style.display = "none";
     tapc.style.display = "none"; G.list = []; hint.classList.remove("on"); J.on = J.live = false;
     document.documentElement.classList.remove("live"); X.hold = null; VIEW.held = false; if (W.fire) W.fire.on = false;
     releaseAwake(); redwash.style.opacity = 0; page.style.cssText = ""; page.querySelector(".wrap").style.cssText = "";

@@ -43,11 +43,30 @@
     const c = A.ctx; if (!c) return; const h = noiseSrc(), hf = c.createBiquadFilter(), hg = c.createGain(); hf.type = "bandpass"; hf.frequency.value = 240; hf.Q.value = 3; env(hg, t0, [[0, 0], [.3, .05], [dur - .4, .07], [dur, 0]]); h.connect(hf).connect(hg).connect(A.master); h.start(t0); h.stop(t0 + dur + .05);
     for (let t = t0 + .1; t < t0 + dur;) { const run = 2 + Math.floor(Math.random() * 9); for (let i = 0; i < run && t < t0 + dur; i++, t += rand(.018, .042)) { const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "bandpass"; f.Q.value = 5; f.frequency.value = rand(900, 1700); g.gain.setValueAtTime(rand(.08, .20), t); g.gain.exponentialRampToValueAtTime(.0006, t + .014); n.connect(f).connect(g).connect(A.master); n.start(t, Math.random()); n.stop(t + .02); } t += rand(.04, .22); }
   }
+  function sfxDrift(t0, dur) {                             // the second jump: a long breath out rather than a rush
+    const c = A.ctx; if (!c) return; const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "lowpass"; f.Q.value = .3; f.frequency.setValueAtTime(160, t0); f.frequency.linearRampToValueAtTime(720, t0 + dur * .38); f.frequency.linearRampToValueAtTime(140, t0 + dur);
+    env(g, t0, [[0, 0], [dur * .34, .16], [dur * .6, .10], [dur, 0]]); n.connect(f).connect(g); g.connect(A.master); g.connect(verb()); n.start(t0); n.stop(t0 + dur + .1);
+    [220, 329.63, 440, 493.88, 659.25].forEach((fr, i) => { const o = c.createOscillator(), og = c.createGain(), d = i * .22; o.frequency.value = fr; o.detune.value = i % 2 ? 4 : -4; env(og, t0 + d, [[0, 0], [dur * .36, .034 - i * .004], [dur * .62, .022 - i * .003], [dur, 0]]); o.connect(og); og.connect(verb()); o.start(t0 + d); o.stop(t0 + d + dur + .1); });
+  }
+  function sfxGusts(t0, dur) {                             // wind that wanders, in two voices
+    const c = A.ctx; if (!c) return; [[230, 520, .8, .95, -.35], [620, 1250, 5, .17, .4]].forEach(([lo, hi, q, vol, pan], k) => {
+      const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(), pts = [[0, 0]]; f.type = "bandpass"; f.Q.value = q; f.frequency.setValueAtTime(lo, t0);
+      for (let t = 1.4 + k * .7; t < dur - 2.5; t += rand(1.1, 2.4)) { const s = Math.random(), shape = Math.sin(Math.PI * Math.min(1, .15 + t / dur * .85)); pts.push([t, vol * (.35 + .65 * s) * (.4 + .6 * shape)]); f.frequency.linearRampToValueAtTime(lerp(lo, hi, s), t0 + t); }
+      pts.push([dur, 0]); env(g, t0, pts); n.connect(f).connect(g); panTo(g, pan, A.master); n.start(t0, k * .7); n.stop(t0 + dur + .1); });
+  }
+  function sfxRain(t0, dur) {
+    const c = A.ctx; if (!c) return; const n = noiseSrc(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain(); hp.type = "highpass"; hp.frequency.value = 1400; lp.type = "lowpass"; lp.frequency.value = 6500; env(g, t0, [[0, 0], [dur * .35, .058], [dur * .6, .048], [dur, 0]]); n.connect(hp).connect(lp).connect(g).connect(A.master); n.start(t0); n.stop(t0 + dur + .1);
+  }
+  function sfxThunder(t0, dur) {                           // a long way off
+    const c = A.ctx; if (!c) return; const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "lowpass"; f.Q.value = .4; f.frequency.setValueAtTime(240, t0); f.frequency.exponentialRampToValueAtTime(65, t0 + dur);
+    const pts = [[0, 0], [.18, 1.5]]; for (let t = .55; t < dur - .8; t += rand(.28, .6)) pts.push([t, rand(.5, 1.6) * (1 - t / dur)]); pts.push([dur, 0]); env(g, t0, pts); n.connect(f).connect(g); g.connect(A.master); const wet = c.createGain(); wet.gain.value = .5; g.connect(wet); wet.connect(verb()); n.start(t0); n.stop(t0 + dur + .1);
+  }
   function sfxPop(t0) { const c = A.ctx; if (!c) return; sfxThunk(t0, .35, 0); const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "bandpass"; f.frequency.value = 3200; g.gain.setValueAtTime(.4, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .03); n.connect(f).connect(g).connect(A.master); n.start(t0); n.stop(t0 + .05); }
   function scoreJourney(jt0) {
     const c = A.ctx; if (!c) return; const now = (performance.now() - T0) / 1000, at = x => c.currentTime + jt0 + x - now, go = (x, f) => { if (at(x) > c.currentTime - .02) f(Math.max(c.currentTime, at(x))); };
-    go(.3, t => sfxGroan(t, 9, 55, .22)); go(9.2, t => sfxWhoosh(t, 6.5)); go(12, t => sfxWind(t, 8)); go(15.0, t => sfxGroan(t, 5, 38, .5));
-    for (let i = 0; i < SECTORS; i++) go(sectorOff(i), t => sfxThunk(t, .16 + i * .055, i % 2 ? .6 - i * .06 : -.6 + i * .06));
+    // coming down through the weather, and nothing else
+    if (A.padOut) A.padOut.gain.setTargetAtTime(0, Math.max(c.currentTime, at(6.5)), 1.6);
+    go(8.5, t => sfxGusts(t, 18)); go(13.2, t => sfxRain(t, 7.5)); go(15.1, t => sfxThunder(t, 6)); if (A.padOut) A.padOut.gain.setTargetAtTime(.10, Math.max(c.currentTime, at(26)), 2.2);
     go(24.4, t => sfxCrickets(t, 9)); go(25.6, sfxOwl); go(26, t => sfxMusicBox(t, 10)); go(28.6, sfxCreak); go(30.4, t => sfxThunk(t, .12, .3)); go(33.1, t => sfxZap(t - .25 > c.currentTime ? t - .25 : t, .25));
     go(33.4, t => sfxBreath(t, 1, .09)); go(27, t => sfxHum(t, JT.end - 27)); go(35.55, t => sfxZap(t, .12));
     go(JT.cut, t => { sfxZap(t, .5); sfxThunk(t, .75, 0); sfxGroan(t, 5, 31, .75); }); go(JT.cut + 1.02, t => sfxZap(t, .1)); go(38, sfxCreak); go(37.8, t => sfxTicks(t, t + JT.end - 38.2)); go(39.2, t => sfxBreath(t, 1, .17));

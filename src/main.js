@@ -18,6 +18,5 @@
       if (l.state === 0 && t >= l.at) { l.el.classList.add("on"); l.state = 1; }
       if (l.state === 1 && t >= l.out) { l.el.classList.add("off"); l.state = 2; }
     }
-    corner.classList.toggle("on", t > 33 && t < 41);
   }
 

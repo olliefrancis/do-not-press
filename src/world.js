@@ -6,7 +6,7 @@
   const VIEW = { w: 0, h: 0, held: false }, viewW = () => VIEW.held ? VIEW.w : innerWidth, viewH = () => VIEW.held ? VIEW.h : innerHeight;
   const W = { ok: false, ready: false, failed: false, tasks: [], pr: 1, slow: 0, cool: 0, fig: true, pageTex: null, lay: null };
   const HOUSE = { lat: 51.75, lon: -2.2 };
-  const JT = { cloudIn: 12.0, cloudOut: 19.4, land: 15.6, offA: 18.6, offB: 23.6, cut: 36.7, end: 44 };
+  const JT = { cloudIn: 12.0, cloudOut: 19.4, land: 15.6, cut: 36.7, end: 44 };
   const SCR = { SW: 440, SH: 330, w: .40, h: .30, x: -2, y: 1.12, z: -3.5 };
   const WIN = { x: -2, y: 1.5, w: 1.5, h: 1.25 };
 
@@ -66,7 +66,7 @@
   const EARTH_FS = `
     varying vec2 vN;
     uniform sampler2D tDay,tNight,tCloud,tTopo,tDayUK,tNightUK,tNoise;
-    uniform vec2 uTan; uniform float uDist,uAlpha,uTime,uOff,uHome,uClose; uniform mat3 uRot; uniform vec3 uSun,uHouse;
+    uniform vec2 uTan; uniform float uDist,uAlpha,uTime,uClose; uniform mat3 uRot; uniform vec3 uSun;
     const float PI=3.14159265;
     void main(){
       vec3 rd=normalize(vec3(vN*uTan,-1.)), ro=vec3(0.,0.,uDist);
@@ -106,18 +106,13 @@
         vec3 V=uRot*(-rd), Hh=normalize(uSun+V); c+=vec3(1.,.86,.66)*pow(max(dot(e,Hh),0.),60.)*water*.75*dayK*(1.-cl);
         vec3 dusk=vec3(1.,.38,.16)*exp(-pow((s-.03)*8.,2.));
         c=mix(c,(vec3(.98)*max(s+.06,0.)*1.12+dusk*.32),cl*.92); c+=dusk*.05;
-        // night side: cold moonlight, and the lights, which go out from the far side of the world inwards
+        // night side: cold moonlight and city lights
         float moon=.5+.5*dot(n,normalize(vec3(-.5,.55,.6)));
         vec3 nt=(day*vec3(.05,.085,.13)+vec3(.0,.003,.008))*moon; nt=mix(nt,vec3(.075,.10,.135)*moon*(.5+.8*det),cl*.85);
-        float ang=acos(clamp(dot(e,uHouse),-1.,1.)); float edge=ang+ (grain-.5)*.34*min(1.,ang*3.);
-        float on=1.-smoothstep(uOff-.05*min(1.,uOff*4.),uOff,edge);
-        float last=smoothstep(uOff-.32,uOff,edge)*on;                  // flare just before dying
-        nt+=vec3(1.,.66,.30)*(ng*1.5+ng*ng*1.6)*on*(1.-cl*.8)*(1.+last*1.4*step(.45,h21(floor(ll*3.)+floor(uTime*11.))));
+        nt+=vec3(1.,.66,.30)*(ng*1.5+ng*ng*1.6)*(1.-cl*.8);
         c=mix(nt,c,dayK);
         float fr=pow(1.-max(dot(n,-rd),0.),3.);
         c=mix(c,vec3(.28,.52,1.)*(.05+1.05*smoothstep(-.3,.5,s)),fr*.72);
-        // the one light nobody switched off
-        float hd=ang/(uDist-1.)/(uTan.y*.012); c+=vec3(1.,.72,.38)*uHome*(exp(-hd*hd)*1.6+.32*exp(-hd*.9));
         col=c;
       }
       vec3 o=mix(air,col,disc); float a=max(disc,clamp(max(air.r,max(air.g,air.b)),0.,1.));
@@ -166,7 +161,7 @@
 
   /* ---------- setup ---------- */
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-  const U = { t: { value: 0 }, tau: { value: 0 }, lamp: { value: 1 }, mon: { value: 1 }, noise: { value: null } };
+  const U = { fog: { value: 0 }, t: { value: 0 }, tau: { value: 0 }, lamp: { value: 1 }, mon: { value: 1 }, noise: { value: null } };
   const pixelCap = () => { const d = Math.min(window.devicePixelRatio || 1, 2); return Math.min(d, Math.sqrt(2.3e6 / (innerWidth * innerHeight))); };
 
   function worldInit() {
@@ -207,7 +202,7 @@
     W.dayTex = T.day;
     const val = v => ({ value: v });
     W.earth = fsPass(EARTH_FS, { tDay: val(T.day), tNight: val(T.night), tCloud: val(T.cloud), tTopo: val(T.topo), tDayUK: val(T.dayUK), tNightUK: val(T.nightUK), tNoise: U.noise,
-      uTan: val(new THREE.Vector2()), uDist: val(300), uAlpha: val(0), uTime: U.t, uOff: val(9), uHome: val(0), uClose: val(0), uRot: val(new THREE.Matrix3()), uSun: val(v3(14, 122)), uHouse: val(v3(HOUSE.lat, HOUSE.lon)) },
+      uTan: val(new THREE.Vector2()), uDist: val(300), uAlpha: val(0), uTime: U.t, uClose: val(0), uRot: val(new THREE.Matrix3()), uSun: val(v3(14, 122)) },
       { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
     W.cloud = fsPass(CLOUD_FS, { tNoise: U.noise, uAsp: val(new THREE.Vector2()), uZ: val(0), uCover: val(0), uBase: val(0), uFlash: val(0), uTime: U.t },
       { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
@@ -490,12 +485,9 @@
   }
 
   /* ---------- the town, sector by sector ---------- */
-  const SECTORS = 9, sectorOff = i => lerp(JT.offA, JT.offB, Math.pow(i / (SECTORS - 1), .92));
-  const GLOW_VS = `attribute vec3 aCol; attribute vec2 aInfo; uniform float uTau,uH,uPx; varying vec3 vC; varying float vA;
-    void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); float dist=max(-mv.z,.1), s=aInfo.x*uH*projectionMatrix[1][1]/dist; float mn=2.1*uPx;
-      gl_PointSize=clamp(s,mn,110.*uPx); vA=min(1.,.35+.65*s/mn); 
-      float q=uTau-aInfo.y, on=q<0.?1.:(q<.42?step(.5,fract(sin(floor(uTau*17.)*12.9+aInfo.y*91.)*43758.5))*.9:0.);
-      vA*=on*exp(-dist*.00006); vC=aCol; gl_Position=projectionMatrix*mv; if(on<=0.) gl_Position=vec4(2.,2.,2.,1.); }`;
+    const GLOW_VS = `attribute vec3 aCol; attribute float aS; uniform float uH,uPx,uFog; varying vec3 vC; varying float vA;
+    void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); float dist=max(-mv.z,.1), s=aS*uH*projectionMatrix[1][1]/dist; float mn=2.1*uPx;
+      gl_PointSize=clamp(s,mn,110.*uPx); vA=min(1.,.35+.65*s/mn)*exp(-dist*uFog*.8); vC=aCol; gl_Position=projectionMatrix*mv; }`;
   const GLOW_FS = `varying vec3 vC; varying float vA; void main(){ vec2 p=gl_PointCoord*2.-1.; float r=dot(p,p); if(r>1.)discard; float g=exp(-r*5.)*.75+exp(-r*42.)*1.3; gl_FragColor=vec4(vC*g*vA,1.); }`;
   // Towns grown the way real ones are: main roads leave the centre and wander a little, side streets
   // leave them near right angles, and each stops at the first road it meets or ends as a cul-de-sac.
@@ -527,35 +519,33 @@
     return { segs, near };
   }
   function taskTown() {
-    const R = seeded(4117), pos = [], col = [], inf = [], road = [], rUv = [], rInf = [], homes = [];
+    const R = seeded(4117), pos = [], col = [], inf = [], road = [], rUv = [], homes = [];
     const towns = [[820, -1050, 1250, 105, .4], [-2700, 900, 620, 100, 1.1], [2900, 1500, 760, 105, .2], [-1700, -3100, 900, 110, .8], [3600, -2900, 1100, 115, 1.3], [-4200, -1500, 700, 110, .1], [300, 3900, 800, 110, .9]];
-    const far = 2700;
-    const off = (x, z) => { const s = Math.floor(clamp(1 - Math.hypot(x, z) / far + (R() < .12 ? .1 : 0), 0, .999) * SECTORS); return [s, sectorOff(s)]; };
-    const lamp = (x, y, z, c, s, o) => { pos.push(x, y, z); col.push(c[0], c[1], c[2]); inf.push(s, o); };
-    const strip = (x1, z1, x2, z2, w, o) => { const dx = x2 - x1, dz = z2 - z1, l = Math.hypot(dx, dz) || 1, nx = -dz / l * w, nz = dx / l * w, y = .6;
-      [[x1 + nx, z1 + nz, 1], [x1 - nx, z1 - nz, -1], [x2 + nx, z2 + nz, 1], [x2 + nx, z2 + nz, 1], [x1 - nx, z1 - nz, -1], [x2 - nx, z2 - nz, -1]].forEach(v => { road.push(v[0], y, v[1]); rUv.push(v[2]); rInf.push(o); }); };
+    const lamp = (x, y, z, c, s) => { pos.push(x, y, z); col.push(c[0], c[1], c[2]); inf.push(s); };
+    const strip = (x1, z1, x2, z2, w) => { const dx = x2 - x1, dz = z2 - z1, l = Math.hypot(dx, dz) || 1, nx = -dz / l * w, nz = dx / l * w, y = .6;
+      [[x1 + nx, z1 + nz, 1], [x1 - nx, z1 - nz, -1], [x2 + nx, z2 + nz, 1], [x2 + nx, z2 + nz, 1], [x1 - nx, z1 - nz, -1], [x2 - nx, z2 - nz, -1]].forEach(v => { road.push(v[0], y, v[1]); rUv.push(v[2]); }); };
     towns.forEach(([cx, cz, rad, b, rot], ti) => {
       const net = growTown(R, cx, cz, rad, b, rot);
       for (const s of net.segs) {
-        const [x1, z1, x2, z2, major] = s, l = Math.hypot(x2 - x1, z2 - z1); if (l < 6) continue; const dx = (x2 - x1) / l, dz = (z2 - z1) / l, [, o] = off((x1 + x2) / 2, (z1 + z2) / 2);
-        strip(x1 - dx * 4, z1 - dz * 4, x2 + dx * 4, z2 + dz * 4, major ? 13 : 8.5, o);
-        const gap = major ? 30 : 36, st = Math.max(1, Math.round(l / gap)); for (let k = 0; k < st; k++) { if (ti && k % 2) continue; const u = (k + .5) / st, sd = (k % 2 ? 1 : -1) * (major ? 5 : 3); lamp(lerp(x1, x2, u) - dz * sd, 7, lerp(z1, z2, u) + dx * sd, major ? [1, .74, .45] : [1, .56, .21], major ? 17 : 12, o + R() * .1); }
+        const [x1, z1, x2, z2, major] = s, l = Math.hypot(x2 - x1, z2 - z1); if (l < 6) continue; const dx = (x2 - x1) / l, dz = (z2 - z1) / l;
+        strip(x1 - dx * 4, z1 - dz * 4, x2 + dx * 4, z2 + dz * 4, major ? 13 : 8.5);
+        const gap = major ? 30 : 36, st = Math.max(1, Math.round(l / gap)); for (let k = 0; k < st; k++) { if (ti && k % 2) continue; const u = (k + .5) / st, sd = (k % 2 ? 1 : -1) * (major ? 5 : 3); lamp(lerp(x1, x2, u) - dz * sd, 7, lerp(z1, z2, u) + dx * sd, major ? [1, .74, .45] : [1, .56, .21], major ? 17 : 12); R(); }
         for (let d = 12; d < l - 6; d += 15 + R() * 5) for (const sd of [-1, 1]) {
           if (R() < .16) continue; const back = (major ? 17 : 13) + R() * 3, x = x1 + dx * d - dz * back * sd, z = z1 + dz * d + dx * back * sd; if (net.near(x, z, 10)) continue;
           if (ti === 0) homes.push([x, z, Math.atan2(-dz, dx), .74 + R() * .34]);
-          if (R() < .17) lamp(x, 3, z, R() < .15 ? [.55, .75, 1] : [1, .80, .52], 4.5, o - R() * 1.5);
+          if (R() < .17) lamp(x, 3, z, R() < .15 ? [.55, .75, 1] : [1, .80, .52], 4.5), R();
         }
       }
     });
-    for (let i = 0; i < 46; i++) { const a = R() * 6.28, r = 160 + R() * 1500, x = Math.cos(a) * r, z = Math.sin(a) * r; lamp(x, 3, z, [1, .74, .44], 9, sectorOff(SECTORS - 2) + R() * 1.6); homes.push([x + 4, z + 4, R() * 6, 1.3]); }
-    W.stats = { lamps: inf.length / 2, homes: homes.length, ms: 0 };
-    lamp(-2, 1.6, 1.5, [1, .70, .36], 9, 1e9);                      // number 41
-    const gl = new THREE.BufferGeometry(); gl.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gl.setAttribute("aCol", new THREE.Float32BufferAttribute(col, 3)); gl.setAttribute("aInfo", new THREE.Float32BufferAttribute(inf, 2));
-    const gm = new THREE.ShaderMaterial({ vertexShader: GLOW_VS, fragmentShader: GLOW_FS, uniforms: { uTau: U.tau, uH: { value: 500 }, uPx: { value: 1 } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
+    for (let i = 0; i < 46; i++) { const a = R() * 6.28, r = 160 + R() * 1500, x = Math.cos(a) * r, z = Math.sin(a) * r; lamp(x, 3, z, [1, .74, .44], 9); R(); homes.push([x + 4, z + 4, R() * 6, 1.3]); }
+    W.stats = { lamps: inf.length, homes: homes.length, ms: 0 };
+    lamp(-2, 1.6, 1.5, [1, .70, .36], 9);                      // number 41
+    const gl = new THREE.BufferGeometry(); gl.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gl.setAttribute("aCol", new THREE.Float32BufferAttribute(col, 3)); gl.setAttribute("aS", new THREE.Float32BufferAttribute(inf, 1));
+    const gm = new THREE.ShaderMaterial({ vertexShader: GLOW_VS, fragmentShader: GLOW_FS, uniforms: { uFog: U.fog, uH: { value: 500 }, uPx: { value: 1 } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
     W.glow = new THREE.Points(gl, gm); W.glow.frustumCulled = false;
-    const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(road, 3)); rg.setAttribute("aS", new THREE.Float32BufferAttribute(rUv, 1)); rg.setAttribute("aOff", new THREE.Float32BufferAttribute(rInf, 1));
-    const rm = new THREE.ShaderMaterial({ uniforms: { uTau: U.tau }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      vertexShader: `attribute float aS,aOff; uniform float uTau; varying float vS,vO; void main(){ vS=aS; vO=1.-step(aOff,uTau); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); if(vO<=0.)gl_Position=vec4(2.,2.,2.,1.); }`,
+    const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(road, 3)); rg.setAttribute("aS", new THREE.Float32BufferAttribute(rUv, 1));
+    const rm = new THREE.ShaderMaterial({ uniforms: { uFog: U.fog }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      vertexShader: `attribute float aS; uniform float uFog; varying float vS,vO; void main(){ vS=aS; vec4 mv=modelViewMatrix*vec4(position,1.); vO=exp(-max(-mv.z,0.)*uFog*.8); gl_Position=projectionMatrix*mv; }`,
       fragmentShader: `varying float vS,vO; void main(){ float g=1.-abs(vS); gl_FragColor=vec4(vec3(1.,.50,.17)*g*g*.30*vO,1.); }` });
     W.roads = new THREE.Mesh(rg, rm); W.roads.frustumCulled = false;
     // little dark houses under the lamps
@@ -860,7 +850,7 @@
       const x2 = x.clone().multiplyScalar(Math.cos(ro)).addScaledVector(y, Math.sin(ro)), y2 = y.clone().multiplyScalar(Math.cos(ro)).addScaledVector(x, -Math.sin(ro)); void lat;
       u.uRot.value.set(x2.x, y2.x, z.x, x2.y, y2.y, z.y, x2.z, y2.z, z.z);
       u.uDist.value = 1 + Math.exp(K.alt(tau)); u.uAlpha.value = sstep(0, 1.6, tau); u.uClose.value = sstep(11, 14, tau) * .9;
-      u.uOff.value = lerp(3.3, .0, Math.pow(sstep(7.6, 12.0, tau), .8)); u.uHome.value = sstep(9.4, 11.5, tau) * (.86 + .14 * Math.sin(t * 7)); r.render(W.earth.s, W.fsCam);
+      r.render(W.earth.s, W.fsCam);
     }
     if (tau > JT.land) {
       const c = W.cam, sway = reduce ? 0 : sstep(27, 30, tau) * (1 - sstep(41, 43, tau)), alt = Math.exp(K.y(tau)), breath = Math.sin(t * 1.9);
@@ -868,7 +858,7 @@
       c.rotation.order = "YXZ"; c.rotation.set((K.pitch(tau) + breath * .16 * sway) * Math.PI / 180, K.yaw(tau) + Math.sin(t * .7) * .006 * sway, (K.roll(tau) + Math.sin(t * .6) * .35 * sway) * (reduce ? 0 : 1) * Math.PI / 180);
       c.near = tau > 38 ? .02 : clamp(alt * .06, .04, 60); c.far = clamp(alt * 9, 900, 32000); c.updateProjectionMatrix();
       const inside = tau > 39.2; W.outside.visible = !inside; W.pane.visible = W.cat.visible = !inside; W.room.visible = alt < 130;
-      W.scene.fog.density = Math.min(.021, .34 / (alt + 13)); W.scene.fog.color.setRGB(.040, .061, .078);
+      W.scene.fog.density = U.fog.value = Math.min(.021, .34 / (alt + 13)); W.scene.fog.color.setRGB(.040, .061, .078);
       const lv = lightLevel(tau, t), cut = tau > JT.cut; roomU.uLamp.value = lv; W.lampBulb.material.color.setRGB(lv, lv * .84, lv * .6); W.spill.intensity = 2.6 * lv + .10; 
       const mf = (.94 + .06 * Math.sin(t * 31) * Math.sin(t * 5.3)) * (tau > JT.cut + .1 && tau < JT.cut + .3 ? .12 : 1); roomU.uMon.value = mf; const calm = sstep(41.4, 43.3, tau);
       const su = W.screen.material.uniforms; su.uB.value = lerp(mf, 1, calm); su.uCrt.value = 1 - sstep(41.6, JT.end - .25, tau); su.uTear.value = (tau > JT.cut && tau < JT.cut + 1.1) ? 1 : (tau > 40.2 && tau < 40.42 ? .5 : 0); roomU.uGain.value = lerp(2.3, 1.45, sstep(33, 38, tau)); roomU.uFade.value = 1 - .75 * sstep(41.5, 43.5, tau);
@@ -882,7 +872,7 @@
       W.gate.rotation.y = -(.55 + .5 * sstep(28, 33, tau) + Math.sin(t * .8) * .03);
       const bl = (t % 4.7) < .14 ? .1 : 1, eo = sstep(31, 32.2, tau) * bl; W.eyes.scale.y = Math.max(.02, eo); W.eyes.visible = eo > .02;
       W.pane.material.opacity = .9 * sstep(-.15, .35, c.position.z); const ma = sstep(24.5, 28.5, tau); W.mist.forEach((m, i) => { m.visible = ma > .01; m.material.uniforms.uA.value = ma * [.54, .46, .30][i]; });
-      W.grass.visible = alt < 60; W.homes.visible = alt > 45; W.glow.visible = tau < 29; W.roads.visible = tau < JT.offB + 1;
+      W.grass.visible = alt < 60; W.homes.visible = alt > 45; W.glow.visible = tau < 29; W.roads.visible = tau < 30;
       r.render(W.scene, c);
     }
     if (tau > JT.cloudIn && tau < JT.cloudOut) {
