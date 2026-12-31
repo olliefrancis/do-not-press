@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Daily Bulletin Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: #bdbdbd; }
+
+  /* ---------- THE BORING PAGE ---------- */
+  #page {
+    position: relative; z-index: 1;
+    min-height: 100vh; box-sizing: border-box;
+    padding: 12px;
+    background: #bdbdbd;
+    font-family: "Times New Roman", Times, serif;
+    color: #222;
+  }
+  .wrap {
+    max-width: 980px; margin: 0 auto;
+    background: #d4d0c8;
+    border: 2px solid; border-color: #ffffff #6e6e6e #6e6e6e #ffffff;
+    padding: 8px;
+  }
+  a { color: #000080; }
+  .masthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 6px 8px; border-bottom: 3px double #808080; }
+  .masthead h1 { margin: 0; font-size: 44px; letter-spacing: 1px; line-height: 1; color: #1a1a1a; }
+  .masthead h1 small { display: block; font: bold 11px Verdana, Arial, sans-serif; letter-spacing: 4px; color: #555; margin-top: 4px; }
+  .mast-meta { font: 11px Verdana, Arial, sans-serif; color: #444; text-align: right; line-height: 1.6; }
+  .navbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 0; }
+  .navbar a {
+    font: bold 11px Verdana, Arial, sans-serif; color: #000; text-decoration: none;
+    background: #d4d0c8; padding: 3px 9px;
+    border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff;
+  }
+  .ticker { background: #ececec; border: 1px solid #808080; font: 12px Verdana, Arial, sans-serif; padding: 3px 0; margin-bottom: 8px; color: #333; }
+  .ticker b { color: #800000; }
+  .cols { display: grid; grid-template-columns: 180px 1fr 240px; gap: 8px; align-items: start; }
+  .panel { background: #e6e6e6; border: 2px solid; border-color: #ffffff #808080 #808080 #ffffff; margin-bottom: 8px; }
+  .panel h3 { margin: 0; background: #808080; color: #fff; font: bold 11px Verdana, Arial, sans-serif; letter-spacing: 1px; padding: 3px 6px; text-transform: uppercase; }
+  .panel .bd { padding: 8px; font-size: 14px; line-height: 1.4; }
+  .panel ul { margin: 0; padding-left: 16px; }
+  .panel li { margin-bottom: 3px; }
+  .lead h2 { font-size: 26px; line-height: 1.1; margin: 2px 0 6px; }
+  .byline { font: italic 12px Georgia, serif; color: #555; margin-bottom: 8px; }
+  .imgph {
+    float: right; width: 170px; height: 120px; margin: 0 0 8px 10px;
+    background: #c8c8c8; border: 1px solid #808080;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font: 10px "Courier New", monospace; color: #555; padding: 6px; box-sizing: border-box;
+  }
+  .lead p { margin: 0 0 8px; }
+  .more { font: 12px Verdana, Arial, sans-serif; }
+  .hl { margin-bottom: 9px; }
+  .hl a { font-weight: bold; }
+  .hl div { font-size: 13px; color: #444; }
+  .counter { display: inline-flex; gap: 2px; }
+  .counter span { background: #000; color: #3f3; font: bold 14px "Courier New", monospace; padding: 1px 3px; }
+  .new { color: #c00; font: bold 10px Verdana, sans-serif; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { visibility: hidden; } }
+  .small { font: 11px Verdana, Arial, sans-serif; color: #444; }
+  .markets td { font: 12px "Courier New", monospace; padding: 1px 4px 1px 0; }
+  .up { color: #060; } .down { color: #900; }
+  .poll label { display: block; font-size: 13px; }
+  .w95btn { font: 11px Verdana, Arial, sans-serif; background: #d4d0c8; border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; padding: 2px 10px; margin-top: 6px; }
+  .uc { height: 14px; margin: 8px 0; background: repeating-linear-gradient(45deg, #e8c400 0 10px, #222 10px 20px); }
+  footer { text-align: center; font: 11px Verdana, Arial, sans-serif; color: #444; padding: 6px; line-height: 1.7; }
+
+  /* ---------- THE BUTTON ---------- */
+  .notice .bd { text-align: center; }
+  .housing {
+    width: 176px; height: 176px; margin: 8px auto 10px; border-radius: 50%;
+    background: repeating-linear-gradient(45deg, #f2c400 0 12px, #1b1b1b 12px 24px);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 0 #555;
+  }
+  .plate { width: 146px; height: 146px; border-radius: 50%; background: #3a3a3a; display: flex; align-items: center; justify-content: center; }
+  #doNotPress {
+    width: 122px; height: 122px; border-radius: 50%; border: none; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #ff9a90 0%, #ff2222 22%, #c80000 62%, #7a0000 100%);
+    color: #fff; font: 900 15px "Arial Black", Arial, sans-serif; letter-spacing: 1px; line-height: 1.15;
+    text-shadow: 0 1px 0 #600;
+    box-shadow: 0 8px 0 #5a0000, 0 12px 14px rgba(0,0,0,.5);
+    transform: translateY(-4px);
+    transition: transform .07s, box-shadow .07s, filter .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #doNotPress:hover { filter: brightness(1.08); }
+  #doNotPress:active, #doNotPress.pressed { transform: translateY(4px); box-shadow: 0 0 0 #5a0000, 0 2px 4px rgba(0,0,0,.5); }
+  #doNotPress:focus-visible { outline: 3px dotted #000; outline-offset: 6px; }
+  #noticeSub { font-weight: bold; font-size: 14px; min-height: 20px; }
+
+  @media (max-width: 820px) {
+    .cols { grid-template-columns: 1fr; }
+    .col-c { order: 1; } .col-r { order: 2; } .col-l { order: 3; }
+    .masthead h1 { font-size: 34px; }
+    .mast-meta { text-align: left; }
+  }
+
+  /* ---------- THE APOCALYPSE LAYERS ---------- */
+  #space, #melt, #embers { position: fixed; left: 0; top: 0; display: none; }
+  #space { z-index: 0; width: 100vw; height: 100vh; background: #010208; }
+  #melt { z-index: 5; transform-origin: 50% 40%; will-change: transform, opacity; }
+  #embers { z-index: 6; width: 100vw; height: 100vh; pointer-events: none; }
+  #redwash { position: fixed; inset: 0; z-index: 4; background: #f00; mix-blend-mode: multiply; opacity: 0; pointer-events: none; }
+  #dialogs { position: fixed; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+  .win {
+    position: absolute; width: 290px; max-width: 80vw; pointer-events: auto;
+    background: #c0c0c0; border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow: 1px 1px 0 #000, 6px 6px 0 rgba(0,0,0,.25);
+    font: 12px Tahoma, "MS Sans Serif", Verdana, sans-serif; color: #000;
+    animation: pop .12s ease-out;
+  }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  .win .tb { background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: bold; padding: 3px 4px 3px 6px; display: flex; justify-content: space-between; align-items: center; }
+  .win .x { width: 16px; height: 14px; background: #c0c0c0; color: #000; border: 2px solid; border-color: #fff #404040 #404040 #fff; font: bold 10px/10px Verdana; text-align: center; }
+  .win .wb { display: flex; gap: 12px; padding: 14px 12px 8px; align-items: flex-start; }
+  .win .btns { display: flex; justify-content: center; gap: 8px; padding: 4px 10px 12px; }
+  .win button { font: 12px Tahoma, Verdana, sans-serif; min-width: 74px; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; padding: 3px 8px; cursor: pointer; }
+  .ico { flex: 0 0 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: bold 20px Arial; color: #fff; }
+  .ico.err { background: #e00000; box-shadow: inset -2px -2px 0 #900; }
+  .ico.info { background: #1a4fd0; font-family: Georgia, serif; }
+  .ico.warn { background: none; border-radius: 0; width: 0; height: 0; flex: 0 0 0; border-left: 17px solid transparent; border-right: 17px solid transparent; border-bottom: 30px solid #f0d000; position: relative; }
+  .ico.warn::after { content: "!"; position: absolute; left: -3px; top: 8px; color: #000; font: bold 18px Arial; }
+
+  #story { position: fixed; inset: 0; z-index: 8; pointer-events: none; }
+  .line {
+    position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+    width: min(92vw, 900px); text-align: center;
+    font-family: "Instrument Serif", Georgia, serif; color: #eef1ff;
+    font-size: clamp(30px, 6vw, 76px); line-height: 1.1;
+    text-shadow: 0 0 30px rgba(140,170,255,.55);
+    opacity: 0; filter: blur(14px); scale: 1.08;
+    transition: opacity 2.2s ease, filter 2.2s ease, scale 4s cubic-bezier(.2,.7,.2,1);
+  }
+  .line { text-wrap: balance; }
+  .line.long { font-size: clamp(26px, 4.8vw, 60px); width: min(88vw, 820px); }
+  .line.big { font-size: clamp(56px, 13vw, 170px); font-style: italic; }
+  .line.on { opacity: 1; filter: blur(0); scale: 1; }
+  .line.off { opacity: 0; filter: blur(10px); transition: opacity 1.6s ease, filter 1.6s ease; }
+  #corner { position: fixed; left: 16px; bottom: 14px; z-index: 8; font: 11px "Courier New", monospace; color: rgba(200,210,255,.55); letter-spacing: 1px; opacity: 0; transition: opacity 3s; pointer-events: none; }
+  #corner.on { opacity: 1; }
+
+  /* ---------- THE HOUSE AT THE END ---------- */
+  #sky { position: fixed; inset: 0; z-index: 7; display: none; pointer-events: none; transform-origin: 50% 45%;
+    --hz: 40%;
+    background: linear-gradient(#02040d 0%, #08102c calc(var(--hz) - 22%), #1a1f46 calc(var(--hz) - 8%), #3c2c46 var(--hz), #06090d calc(var(--hz) + 1%), #06090d calc(var(--hz) + 6%), rgba(6,9,13,0) calc(var(--hz) + 9%)); }
+  #sky .glow { position: absolute; left: -10%; right: -10%; top: calc(var(--hz) - 14%); height: 14%; background: radial-gradient(ellipse 30% 100% at 22% 100%, rgba(255,150,80,.38), transparent 70%); }
+  #sky .moon { position: absolute; left: 14%; top: 12%; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fbf8ee, #d9d4c4); box-shadow: 0 0 30px 8px rgba(230,230,255,.25), 0 0 120px 40px rgba(180,190,255,.12); }
+  #sky .hills { position: absolute; left: 0; top: calc(var(--hz) - 7%); width: 100%; height: 7.5%; }
+  #sky .stars { position: absolute; left: 0; top: 0; width: 1.5px; height: 1.5px; border-radius: 50%; }
+  #zoomer { position: fixed; left: 50%; top: 50%; width: 0; height: 0; z-index: 7; display: none; pointer-events: none; }
+  #house { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+  .h { position: absolute; }
+  #house .ground { background: linear-gradient(#0f1a16 0, #0c1612 300px, #0a120f 520px, rgba(10,18,15,0) 700px); }
+  #house .path { background: linear-gradient(#3a3630, #1c1a17); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); opacity: .8; }
+  #house .tree i { position: absolute; left: 46%; bottom: 0; width: 8%; height: 36%; background: #07090b; }
+  #house .tree b { position: absolute; left: 0; top: 0; width: 100%; height: 72%; background:
+      radial-gradient(circle at 50% 34%, #080c10 0 30%, transparent 31%), radial-gradient(circle at 28% 52%, #080c10 0 27%, transparent 28%),
+      radial-gradient(circle at 72% 54%, #080c10 0 27%, transparent 28%), radial-gradient(circle at 50% 66%, #080c10 0 26%, transparent 27%); }
+  #house .bush { border-radius: 50% 50% 10% 10%; background: radial-gradient(ellipse at 50% 30%, #0c1410, #060907); }
+  #house .spill { background: linear-gradient(rgba(255,185,105,.32), rgba(255,185,105,0)); clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%); }
+  #house .wall { background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 2px, transparent 2px 24px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 48px),
+      linear-gradient(#22212a, #36333d 55%, #433d47); }
+  #house .wallglow { background: radial-gradient(ellipse at 50% 55%, rgba(255,175,95,.42), transparent 62%); }
+  #house .roof { background: repeating-linear-gradient(0deg, rgba(0,0,0,.4) 0 2px, transparent 2px 20px), linear-gradient(#111219, #22232c); clip-path: polygon(5% 100%, 50% 0, 95% 100%); }
+  #house .chimney { background: linear-gradient(90deg, #1d1c23, #302d36); }
+  #house .uwin { background: linear-gradient(160deg, #1d2745, #0a0f22 60%, #151b32); box-shadow: 0 0 0 9px #8a8478, 0 14px 0 9px #6a655c; }
+  #house .uwin.warm { background: linear-gradient(90deg, #5a2c1e 0 22%, #3a2a1e 22% 78%, #5a2c1e 78%); box-shadow: 0 0 0 9px #8a8478, 0 14px 0 9px #6a655c, 0 0 40px rgba(255,160,90,.25); }
+  #house .door { background: linear-gradient(90deg, #1f2c1c, #2c3c27 50%, #1f2c1c); box-shadow: 0 0 0 8px #8a8478; }
+  #house .door b { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font: bold 15px Georgia, serif; color: #b89a5a; }
+  #house .doorlamp { border-radius: 40%; background: #ffe2b0; box-shadow: 0 0 18px 8px rgba(255,190,110,.6), 0 0 80px 30px rgba(255,170,90,.22); }
+  #house .aperture { overflow: hidden; background: #2b2118; }
+  #house .origin { width: 0; height: 0; transform-origin: 0 0; }
+  #house .glassfx { background: linear-gradient(115deg, transparent 28%, rgba(255,255,255,.08) 28% 36%, transparent 36% 56%, rgba(255,255,255,.05) 56% 60%, transparent 60%); }
+  #house .wframe { box-shadow: inset 0 0 0 11px #d2cbbb, inset 0 0 0 13px #9f988a, 0 0 0 3px #6f695f; }
+  #house .mullion { background: linear-gradient(90deg, #b3ac9d, #dcd5c5, #b3ac9d); }
+  #house .sill { background: linear-gradient(#d6cfbf, #958e82); box-shadow: 0 6px 8px rgba(0,0,0,.5); }
+  #house .gwall { border-radius: 6px 6px 0 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 3px, transparent 3px 26px), repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 2px, transparent 2px 12px), linear-gradient(#34323a, #222027); }
+  /* room */
+  #room { overflow: hidden; background: #17120d; }
+  #room .rfloor { background: linear-gradient(#2a1f15, #120d09); }
+  #room .poster { background: #22303f; border: 12px solid #120e0a; box-shadow: 0 14px 24px rgba(0,0,0,.5); }
+  #room .poster::after { content: ""; position: absolute; inset: 20%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8fb6ff, #2d4f9a 55%, #0e1a33 75%); }
+  #room .shelf { background: linear-gradient(#6b4b2e, #3a281a); box-shadow: 0 10px 14px rgba(0,0,0,.45); }
+  #room .books { background: linear-gradient(90deg, #7a2a22 0 9%, transparent 9% 11%, #2f4a6a 11% 19%, #b28a3a 19% 25%, transparent 25% 27%, #3c5a34 27% 37%, #6a3a5a 37% 44%, transparent 44% 47%, #a3492c 47% 58%, #2a3a4a 58% 66%, transparent 66% 70%, #8a7a5a 70% 82%, #4a2a2a 82% 92%, transparent 92%); }
+  #room .books.b2 { filter: hue-rotate(60deg) brightness(.85); }
+  #room .mglow { background: radial-gradient(ellipse at 50% 45%, rgba(150,190,255,.18), transparent 60%); }
+  #room .desk { background: linear-gradient(#8a6040, #5e3f26); border-radius: 6px; box-shadow: 0 8px 0 #3c2817; }
+  #room .deskfront { background: linear-gradient(#3c2817, #22170d); }
+  #room .dlamp i { position: absolute; left: 90px; top: 60px; width: 12px; height: 240px; background: #2a2a2e; transform: rotate(14deg); transform-origin: bottom; }
+  #room .dlamp b { position: absolute; left: 30px; top: 20px; width: 150px; height: 70px; background: linear-gradient(#3a3a40, #1d1d22); border-radius: 80px 80px 10px 10px; transform: rotate(-12deg); box-shadow: 0 30px 40px rgba(255,200,120,.35); }
+  #room .lampglow { border-radius: 50%; background: radial-gradient(circle, rgba(255,200,130,.32), transparent 65%); }
+  #room .monitor { border-radius: 22px 22px 16px 16px; background: linear-gradient(165deg, #efe8d6, #d6cdb6 55%, #bdb39a); box-shadow: inset 0 -8px 0 rgba(0,0,0,.12), inset 0 3px 0 rgba(255,255,255,.6), 0 30px 50px rgba(0,0,0,.55); }
+  #room .screen { background: #008080; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 7px #b3a990, 0 0 0 9px #8d846f, 0 0 60px 14px rgba(170,200,255,.22); font-family: Tahoma, Verdana, sans-serif; }
+  #room .scan { left: 0; top: 0; width: 100%; height: 100%; background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px); box-shadow: inset 0 0 60px rgba(0,0,0,.5); }
+  #room .glass { left: 0; top: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 28% 18%, rgba(255,255,255,.14), transparent 50%); }
+  #room .ico95 { width: 48px; text-align: center; font-size: 7px; color: #fff; }
+  #room .ico95 i { display: block; width: 22px; height: 18px; margin: 0 auto 3px; background: linear-gradient(#c8c8c8, #8a8a8a); border: 1px solid #333; box-shadow: inset 2px 2px 0 #2a6acb; }
+  #room .ico95 i.bin { width: 16px; height: 20px; background: linear-gradient(90deg, #aaa, #ddd, #aaa); box-shadow: none; }
+  #room .ico95 i.doc { width: 16px; height: 20px; background: #fff; box-shadow: inset 0 4px 0 #2a4acb; }
+  #room .bwin { background: #c0c0c0; border: 1px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #000; }
+  #room .btitle { margin: 2px 2px 0; height: 11px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font: bold 7px/11px Tahoma, Verdana, sans-serif; padding: 0 3px; display: flex; justify-content: space-between; overflow: hidden; white-space: nowrap; }
+  #room .btitle span { overflow: hidden; text-overflow: ellipsis; } #room .btitle em { font-style: normal; padding-left: 4px; }
+  #room .bmenu { height: 9px; font: 6px/9px Tahoma, Verdana, sans-serif; padding: 0 4px; white-space: nowrap; overflow: hidden; }
+  #room .baddr { height: 10px; margin: 0 2px; font: 6px/10px Tahoma, Verdana, sans-serif; white-space: nowrap; overflow: hidden; }
+  #room .baddr span { display: block; background: #fff; border: 1px solid #808080; padding: 0 2px; height: 8px; line-height: 8px; overflow: hidden; }
+  #room .bcontent { background: #bdbdbd; overflow: hidden; }
+  #room .bcontent .fake { position: absolute; inset: 0; background:
+      linear-gradient(#d4d0c8, #d4d0c8) 8% 4% / 84% 10% no-repeat, linear-gradient(#e6e6e6, #e6e6e6) 8% 20% / 18% 70% no-repeat,
+      linear-gradient(#e6e6e6, #e6e6e6) 30% 20% / 40% 70% no-repeat, linear-gradient(#e6e6e6, #e6e6e6) 74% 20% / 18% 70% no-repeat, #bdbdbd; }
+  #room .taskbar { background: #c0c0c0; border-top: 1px solid #fff; display: flex; align-items: center; gap: 4px; padding: 0 3px; box-sizing: border-box; font: 7px Tahoma, Verdana, sans-serif; }
+  #room .taskbar span { border: 1px solid; border-color: #fff #404040 #404040 #fff; padding: 2px 5px; white-space: nowrap; }
+  #room .taskbar .start { font-weight: bold; } #room .taskbar .task { border-color: #404040 #fff #fff #404040; background: #d8d8d8; }
+  #room .taskbar .clock { margin-left: auto; border-color: #808080 #fff #fff #808080; }
+  #room .badge { position: absolute; left: 60px; bottom: 26px; font: bold 11px Arial, sans-serif; letter-spacing: 3px; color: #8a8170; }
+  #room .led { position: absolute; right: 64px; bottom: 30px; width: 9px; height: 9px; border-radius: 50%; background: #5f5; box-shadow: 0 0 10px #5f5; }
+  #room .stand { background: linear-gradient(#cfc6ae, #a99f87); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+  #room .keyboard { border-radius: 6px; background: repeating-linear-gradient(90deg, #ddd5c0 0 18px, #a99f87 18px 20px) 10px 6px / calc(100% - 20px) calc(100% - 12px) no-repeat, linear-gradient(#e6dfcc, #b8af98); box-shadow: 0 10px 14px rgba(0,0,0,.45); }
+  #room .mouse { border-radius: 45%; background: linear-gradient(#ebe4d1, #b8af98); box-shadow: 0 8px 12px rgba(0,0,0,.45); }
+  #room .mug { border-radius: 6px 6px 14px 14px; background: linear-gradient(90deg, #6a1414, #a32626 40%, #5a1010); box-shadow: 0 10px 14px rgba(0,0,0,.5); }
+  #room .mug::after { content: ""; position: absolute; right: -26px; top: 18%; width: 22px; height: 45%; border: 8px solid #8a1d1d; border-left: none; border-radius: 0 20px 20px 0; }
+  #room .chair i { position: absolute; left: 30px; top: 0; width: 240px; height: 300px; border-radius: 60px 60px 30px 30px; background: linear-gradient(#26262c, #141418); box-shadow: inset 0 0 0 6px #1c1c21; }
+  #room .chair b { position: absolute; left: 0; top: 300px; width: 300px; height: 60px; border-radius: 20px; background: linear-gradient(#2a2a30, #121216); }
+  #room .chair u { position: absolute; left: 135px; top: 360px; width: 30px; height: 260px; background: linear-gradient(90deg, #111, #333, #111); }
+  /* taps */
+  #tapfx { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 9; pointer-events: none; display: none; }
+  #hint { position: fixed; left: 50%; bottom: 7vh; transform: translateX(-50%); z-index: 9; white-space: nowrap; font: italic 18px "Instrument Serif", Georgia, serif; color: rgba(225,232,255,.8); text-shadow: 0 0 12px rgba(140,170,255,.7); opacity: 0; transition: opacity 1.8s; pointer-events: none; }
+  #hint.on { opacity: 1; animation: hintPulse 3.2s ease-in-out infinite; }
+  @keyframes hintPulse { 50% { opacity: .45; } }
+  #nosleep { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
+  #mute { position: fixed; right: 14px; top: 12px; z-index: 10; display: none; font: 11px "Courier New", monospace; color: #cfd6ff; background: rgba(0,0,0,.45); border: 1px solid rgba(200,210,255,.35); padding: 5px 9px; border-radius: 3px; cursor: pointer; letter-spacing: 1px; }
+  #flash { position: fixed; inset: 0; z-index: 20; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<canvas id="space"></canvas>
+
+<div id="page">
+  <div class="wrap">
+    <div class="masthead panelish">
+      <h1>The Daily Bulletin<small>ONLINE EDITION</small></h1>
+      <div class="mast-meta">
+        Tuesday, 14 April 1998 &nbsp;|&nbsp; Updated 09:41 GMT<br>
+        [ <a href="#" onclick="return false">Text-only version</a> ] &nbsp; [ <a href="#" onclick="return false">Make us your homepage!</a> ]
+      </div>
+    </div>
+
+    <div class="navbar">
+      <a href="#" onclick="return false">Home</a><a href="#" onclick="return false">News</a><a href="#" onclick="return false">Weather</a><a href="#" onclick="return false">Sport</a><a href="#" onclick="return false">Business</a><a href="#" onclick="return false">Technology</a><a href="#" onclick="return false">Guestbook</a><a href="#" onclick="return false">Links</a>
+    </div>
+
+    <div class="ticker">
+      <marquee scrollamount="3"><b>LATEST:</b> Nothing of note has occurred &nbsp;&bull;&nbsp; Traffic on the ring road described as "moderate" &nbsp;&bull;&nbsp; Kettle sales steady &nbsp;&bull;&nbsp; Drizzle expected, then more drizzle &nbsp;&bull;&nbsp; Council meeting adjourned until further meeting</marquee>
+    </div>
+
+    <div class="cols">
+      <!-- LEFT -->
+      <div class="col-l">
+        <div class="panel">
+          <h3>Sections</h3>
+          <div class="bd small">
+            <ul>
+              <li><a href="#" onclick="return false">UK News</a></li>
+              <li><a href="#" onclick="return false">World</a></li>
+              <li><a href="#" onclick="return false">Local Council</a></li>
+              <li><a href="#" onclick="return false">Planning Notices</a></li>
+              <li><a href="#" onclick="return false">Obituaries</a></li>
+              <li><a href="#" onclick="return false">What's New?!</a> <span class="new">NEW!</span></li>
+              <li><a href="#" onclick="return false">Cool Links</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Weather</h3>
+          <div class="bd small">
+            <b>Today:</b> Overcast<br>11&deg;C, light breeze<br><br>
+            <b>Tomorrow:</b> Overcast<br><b>Weekend:</b> Also overcast
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Visitors</h3>
+          <div class="bd small" style="text-align:center">
+            You are visitor no.<br>
+            <div class="counter" style="margin:6px 0"><span>0</span><span>0</span><span>0</span><span>4</span><span>1</span><span>7</span></div><br>
+            Sign our <a href="#" onclick="return false">guestbook</a>!
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Webring</h3>
+          <div class="bd small" style="text-align:center">
+            Member of the<br><b>Regional News Webring</b><br>
+            <a href="#" onclick="return false">&lt;&lt; Prev</a> | <a href="#" onclick="return false">Random</a> | <a href="#" onclick="return false">Next &gt;&gt;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTRE -->
+      <div class="col-c">
+        <div class="panel lead">
+          <h3>Top Story</h3>
+          <div class="bd">
+            <h2>Council Approves Revised Guidelines for Paperclip Procurement</h2>
+            <div class="byline">By Gerald Pembury, Municipal Affairs Correspondent</div>
+            <div class="imgph">[IMG]<br>paperclip_final_v2.gif<br><br>loading... 14%</div>
+            <p>Members of the Finance Sub-Committee voted 7-2 on Monday evening to adopt revised guidelines governing the purchase of paperclips, following an eighteen-month consultation. The new framework distinguishes between "standard" and "jumbo" clips for the first time.</p>
+            <p>Councillor Brenda Hatchley described the decision as "a sensible step". A spokesman for the opposition said he had "no strong feelings either way" but would be "keeping an eye on it".</p>
+            <p>The guidelines come into effect next financial year. A full copy is available from the town hall between 10am and 11am on alternate Thursdays.</p>
+            <div class="small"><a href="#" onclick="return false">Read full story &gt;&gt;</a> &nbsp;|&nbsp; <a href="#" onclick="return false">Printer-friendly version</a> &nbsp;|&nbsp; <a href="#" onclick="return false">E-mail this story</a></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>More Headlines</h3>
+          <div class="bd more">
+            <div class="hl"><a href="#" onclick="return false">Survey finds majority of beige "still beige"</a><div>Researchers say the findings are consistent with previous years.</div></div>
+            <div class="hl"><a href="#" onclick="return false">Local man describes weather as "about what you'd expect"</a><div>Neighbours broadly agree.</div></div>
+            <div class="hl"><a href="#" onclick="return false">Millennium Bug: experts urge calm, more meetings</a><div>Firms advised to check their spreadsheets, then check them again.</div></div>
+            <div class="hl"><a href="#" onclick="return false">Committee formed to review findings of previous committee</a><div>First meeting scheduled for some time in the autumn.</div></div>
+            <div class="hl"><a href="#" onclick="return false">Roundabout to remain roundabout, confirms highways department</a><div>"We looked at the alternatives," says spokesperson.</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Technology</h3>
+          <div class="bd">
+            <b>Is the "World Wide Web" here to stay? Analysts divided.</b><br>
+            With an estimated 70 million people now online, some experts believe the web could one day be used for shopping, or even to read the news. Others remain unconvinced. "I can't see it catching on," said one.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="col-r">
+        <div class="panel notice">
+          <h3>Important Notice</h3>
+          <div class="bd">
+            <div class="small">This button is connected to something. We are not at liberty to say what.</div>
+            <div class="housing"><div class="plate">
+              <button id="doNotPress" aria-label="Do not press">DO NOT<br>PRESS</button>
+            </div></div>
+            <div id="noticeSub">Please do not press the button.</div>
+            <div class="small" style="margin-top:4px">Authorised personnel only. Ref: DB/98/RB-01</div>
+          </div>
+        </div>
+
+        <div class="panel poll">
+          <h3>Today's Poll</h3>
+          <div class="bd">
+            <b>Which shade of grey do you prefer?</b>
+            <label><input type="radio" name="g"> Light grey</label>
+            <label><input type="radio" name="g"> Grey</label>
+            <label><input type="radio" name="g"> Slightly darker grey</label>
+            <label><input type="radio" name="g"> No preference</label>
+            <button class="w95btn" onclick="return false">Vote</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Markets</h3>
+          <div class="bd">
+            <table class="markets">
+              <tr><td>FTSE 100</td><td>5,946.2</td><td class="up">+0.1</td></tr>
+              <tr><td>Dow</td><td>9,110.2</td><td class="down">-0.03</td></tr>
+              <tr><td>&pound;/$</td><td>1.67</td><td>0.00</td></tr>
+              <tr><td>Paperclips</td><td>89p</td><td class="up">+1p</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Classifieds</h3>
+          <div class="bd small">
+            <p style="margin:0 0 6px"><b>FOR SALE:</b> Beige filing cabinet, grey interior. Four drawers, three open. &pound;15 ono.</p>
+            <p style="margin:0 0 6px"><b>WANTED:</b> Pen pal with an interest in fence posts.</p>
+            <p style="margin:0"><b>LOST:</b> Enthusiasm. Last seen 1994. No reward.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="uc"></div>
+    <footer>
+      &copy; 1998 The Daily Bulletin Online. All rights reserved.<br>
+      Best viewed in Netscape Navigator 3.0 at 800&times;600. This site is Y2K compliant.<br>
+      <a href="#" onclick="return false">Contact the Webmaster</a>
+    </footer>
+  </div>
+</div>
+
+<div id="redwash"></div>
+<canvas id="melt"></canvas>
+<canvas id="embers"></canvas>
+<div id="dialogs"></div>
+<div id="story"></div>
+<div id="corner">visitor no. 000417 &middot; location: everywhere</div>
+<div id="sky"><div class="stars" style="box-shadow:32.4vw 7.8vh 0 rgba(255,255,255,0.69),7.2vw 27.9vh 0 rgba(255,255,255,0.52),5.8vw 26.4vh 0 rgba(255,255,255,0.32),43.4vw 3.6vh 0 rgba(255,255,255,0.35),42.5vw 43.0vh 0 rgba(255,255,255,0.37),22.3vw 32.6vh 0 rgba(255,255,255,0.87),57.7vw 20.6vh 0 rgba(255,255,255,0.89),4.7vw 44.6vh 0 rgba(255,255,255,0.47),14.4vw 6.1vh 0 rgba(255,255,255,0.49),81.6vw 9.4vh 0 rgba(255,255,255,0.65),63.9vw 19.4vh 0 rgba(255,255,255,0.63),6.3vw 3.1vh 0 rgba(255,255,255,0.42),68.0vw 22.2vh 0 rgba(255,255,255,0.49),58.6vw 23.6vh 0 rgba(255,255,255,0.48),79.4vw 36.3vh 0 rgba(255,255,255,0.45),57.4vw 27.3vh 0 rgba(255,255,255,0.83),72.9vw 15.0vh 0 rgba(255,255,255,0.89),11.8vw 21.7vh 0 rgba(255,255,255,0.75),15.2vw 25.4vh 0 rgba(255,255,255,0.32),66.8vw 39.8vh 0 rgba(255,255,255,0.64),87.5vw 16.3vh 0 rgba(255,255,255,0.72),59.4vw 30.2vh 0 rgba(255,255,255,0.57),84.0vw 49.1vh 0 rgba(255,255,255,0.58),66.4vw 3.2vh 0 rgba(255,255,255,0.72),64.7vw 51.6vh 0 rgba(255,255,255,0.79),28.5vw 20.1vh 0 rgba(255,255,255,0.70),2.3vw 24.0vh 0 rgba(255,255,255,0.40),11.7vw 3.1vh 0 rgba(255,255,255,0.76),12.9vw 12.9vh 0 rgba(255,255,255,0.53),87.1vw 4.2vh 0 rgba(255,255,255,0.57),54.9vw 45.9vh 0 rgba(255,255,255,0.79),86.4vw 14.5vh 0 rgba(255,255,255,0.55),35.9vw 46.0vh 0 rgba(255,255,255,0.87),15.1vw 9.2vh 0 rgba(255,255,255,0.44),23.3vw 25.2vh 0 rgba(255,255,255,0.65),26.3vw 0.2vh 0 rgba(255,255,255,0.55),36.9vw 29.4vh 0 rgba(255,255,255,0.87),69.0vw 26.8vh 0 rgba(255,255,255,0.67),67.6vw 2.8vh 0 rgba(255,255,255,0.84),78.0vw 45.5vh 0 rgba(255,255,255,0.78),39.2vw 20.7vh 0 rgba(255,255,255,0.36),63.4vw 3.2vh 0 rgba(255,255,255,0.34),20.9vw 8.4vh 0 rgba(255,255,255,0.50),5.3vw 0.0vh 0 rgba(255,255,255,0.39),10.1vw 18.9vh 0 rgba(255,255,255,0.32),87.4vw 31.9vh 0 rgba(255,255,255,0.39),25.2vw 18.1vh 0 rgba(255,255,255,0.52),12.3vw 44.1vh 0 rgba(255,255,255,0.90),46.6vw 25.2vh 0 rgba(255,255,255,0.35),10.2vw 17.8vh 0 rgba(255,255,255,0.46),82.9vw 8.4vh 0 rgba(255,255,255,0.31),95.1vw 27.5vh 0 rgba(255,255,255,0.39),54.3vw 1.4vh 0 rgba(255,255,255,0.62),97.9vw 44.9vh 0 rgba(255,255,255,0.72),26.1vw 19.1vh 0 rgba(255,255,255,0.40),77.2vw 27.7vh 0 rgba(255,255,255,0.77),33.0vw 11.6vh 0 rgba(255,255,255,0.79),98.5vw 44.3vh 0 rgba(255,255,255,0.78),81.8vw 38.5vh 0 rgba(255,255,255,0.44),51.8vw 18.5vh 0 rgba(255,255,255,0.32),2.8vw 14.5vh 0 rgba(255,255,255,0.46),69.3vw 49.7vh 0 rgba(255,255,255,0.57),93.7vw 51.4vh 0 rgba(255,255,255,0.87),36.5vw 11.5vh 0 rgba(255,255,255,0.44),19.7vw 10.6vh 0 rgba(255,255,255,0.67),90.0vw 43.7vh 0 rgba(255,255,255,0.59),65.3vw 41.6vh 0 rgba(255,255,255,0.35),66.1vw 47.3vh 0 rgba(255,255,255,0.77),75.0vw 24.9vh 0 rgba(255,255,255,0.41),78.9vw 17.3vh 0 rgba(255,255,255,0.78),97.2vw 20.6vh 0 rgba(255,255,255,0.54),94.7vw 37.7vh 0 rgba(255,255,255,0.40),12.7vw 7.9vh 0 rgba(255,255,255,0.84),80.7vw 7.6vh 0 rgba(255,255,255,0.80),98.0vw 34.2vh 0 rgba(255,255,255,0.51),54.9vw 6.8vh 0 rgba(255,255,255,0.31),97.1vw 33.8vh 0 rgba(255,255,255,0.62),93.4vw 22.6vh 0 rgba(255,255,255,0.82),82.6vw 11.0vh 0 rgba(255,255,255,0.45),29.3vw 12.5vh 0 rgba(255,255,255,0.65),25.9vw 21.8vh 0 rgba(255,255,255,0.38),91.0vw 18.4vh 0 rgba(255,255,255,0.57),58.3vw 47.0vh 0 rgba(255,255,255,0.55),91.8vw 26.1vh 0 rgba(255,255,255,0.62),52.4vw 1.0vh 0 rgba(255,255,255,0.56),18.3vw 0.2vh 0 rgba(255,255,255,0.78),17.2vw 24.6vh 0 rgba(255,255,255,0.74),55.6vw 17.0vh 0 rgba(255,255,255,0.61),55.5vw 40.8vh 0 rgba(255,255,255,0.36),56.0vw 12.9vh 0 rgba(255,255,255,0.47),77.2vw 26.4vh 0 rgba(255,255,255,0.64),76.0vw 47.4vh 0 rgba(255,255,255,0.57),61.3vw 26.3vh 0 rgba(255,255,255,0.61),69.3vw 23.5vh 0 rgba(255,255,255,0.62),47.8vw 49.0vh 0 rgba(255,255,255,0.72),87.7vw 49.0vh 0 rgba(255,255,255,0.46),56.0vw 49.0vh 0 rgba(255,255,255,0.80),13.7vw 6.3vh 0 rgba(255,255,255,0.57),7.3vw 12.5vh 0 rgba(255,255,255,0.34),66.9vw 40.8vh 0 rgba(255,255,255,0.84),15.4vw 37.2vh 0 rgba(255,255,255,0.70),14.3vw 45.9vh 0 rgba(255,255,255,0.88),22.0vw 49.5vh 0 rgba(255,255,255,0.54),48.7vw 51.5vh 0 rgba(255,255,255,0.80),16.1vw 22.4vh 0 rgba(255,255,255,0.61),33.9vw 10.2vh 0 rgba(255,255,255,0.49),72.2vw 1.0vh 0 rgba(255,255,255,0.63),44.0vw 0.9vh 0 rgba(255,255,255,0.50),62.4vw 26.6vh 0 rgba(255,255,255,0.34),98.5vw 41.0vh 0 rgba(255,255,255,0.88),10.5vw 13.8vh 0 rgba(255,255,255,0.32),77.9vw 14.1vh 0 rgba(255,255,255,0.38),42.2vw 47.4vh 0 rgba(255,255,255,0.79),25.9vw 7.8vh 0 rgba(255,255,255,0.85),57.1vw 36.4vh 0 rgba(255,255,255,0.35),5.8vw 35.8vh 0 rgba(255,255,255,0.56),7.2vw 48.8vh 0 rgba(255,255,255,0.68),80.2vw 4.4vh 0 rgba(255,255,255,0.81),6.7vw 44.9vh 0 rgba(255,255,255,0.57),33.9vw 28.8vh 0 rgba(255,255,255,0.86),26.8vw 6.7vh 0 rgba(255,255,255,0.62),23.8vw 5.7vh 0 rgba(255,255,255,0.40),5.0vw 10.5vh 0 rgba(255,255,255,0.49),30.5vw 39.5vh 0 rgba(255,255,255,0.47),50.0vw 9.3vh 0 rgba(255,255,255,0.51),1.8vw 13.0vh 0 rgba(255,255,255,0.31),73.3vw 28.7vh 0 rgba(255,255,255,0.41),47.5vw 48.6vh 0 rgba(255,255,255,0.36),81.9vw 22.5vh 0 rgba(255,255,255,0.60),83.5vw 20.4vh 0 rgba(255,255,255,0.60),68.8vw 51.1vh 0 rgba(255,255,255,0.51),83.2vw 36.7vh 0 rgba(255,255,255,0.68),40.5vw 18.1vh 0 rgba(255,255,255,0.33),13.0vw 3.7vh 0 rgba(255,255,255,0.74),25.6vw 8.5vh 0 rgba(255,255,255,0.35),84.1vw 45.3vh 0 rgba(255,255,255,0.70),28.2vw 12.6vh 0 rgba(255,255,255,0.48),45.9vw 8.2vh 0 rgba(255,255,255,0.57),26.3vw 50.0vh 0 rgba(255,255,255,0.88),54.7vw 12.7vh 0 rgba(255,255,255,0.88)"></div><div class="moon"></div><div class="glow"></div><svg class="hills" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="#0a0f1d" d="M0 12 C10 6 18 9 26 7 S42 3 52 8 S70 5 80 9 S94 6 100 8 V20 H0Z"/><path fill="#070b14" d="M0 16 C12 12 22 15 34 12 S56 11 66 14 S86 11 100 13 V20 H0Z"/></svg></div>
+<div id="zoomer"><div id="house"></div></div>
+<canvas id="tapfx"></canvas>
+<div id="hint"></div>
+<video id="nosleep" muted playsinline loop preload="auto" src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAYObW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAC7gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAnd0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAC7gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAu4AAAAAAABAAAAAAHvbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAwABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABmm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAVpzdGJsAAAAtnN0c2QAAAAAAAAAAQAAAKZhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALGF2Y0MBQsAK/+EAFWdCwAraewEQAAADABAAAAMAQPEiagEABGjOD8gAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAHKgAAByoAAAAYc3R0cwAAAAAAAAABAAAABgAAIAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAQAAAAEAAAAsc3RzegAAAAAAAAAAAAAABgAAAoMAAAAJAAAACQAAAAkAAAAJAAAACQAAAChzdGNvAAAAAAAAAAYAAAZTAAAI5gAACP8AAAkYAAAJMQAACUoAAALBdHJhawAAAFx0a2hkAAAAAwAAAAAAAAAAAAAAAgAAAAAAAAu4AAAAAAAAAAAAAAABAQAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAJGVkdHMAAAAcZWxzdAAAAAAAAAABAAALuAAABAAAAQAAAAACOW1kaWEAAAAgbWRoZAAAAAAAAAAAAAAAAAAAH0AAAGHAVcQAAAAAAC1oZGxyAAAAAAAAAABzb3VuAAAAAAAAAAAAAAAAU291bmRIYW5kbGVyAAAAAeRtaW5mAAAAEHNtaGQAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAahzdGJsAAAAfnN0c2QAAAAAAAAAAQAAAG5tcDRhAAAAAAAAAAEAAAAAAAAAAAABABAAAAAAH0AAAAAAADZlc2RzAAAAAAOAgIAlAAIABICAgBdAFQAAAAAAH0AAAAErBYCAgAUViFblAAaAgIABAgAAABRidHJ0AAAAAAAAH0AAAAErAAAAIHN0dHMAAAAAAAAAAgAAABgAAAQAAAAAAQAAAcAAAAAoc3RzYwAAAAAAAAACAAAAAQAAAAEAAAABAAAAAgAAAAQAAAABAAAAeHN0c3oAAAAAAAAAAAAAABkAAAAVAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAALHN0Y28AAAAAAAAABwAABj4AAAjWAAAI7wAACQgAAAkhAAAJOgAACVMAAAAac2dwZAEAAAByb2xsAAAAAgAAAAH//wAAABxzYmdwAAAAAHJvbGwAAAABAAAAGQAAAAEAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAADLW1kYXTeAgBMYXZjNjAuMzEuMTAyAAIwQA4AAAJtBgX//2ncRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgxOjB4MSBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MCBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0yIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9MTAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAADmWIhAV///8PRQABQt+AARggBwEYIAcBGCAHARggBwAAAAVBmiAV9QEYIAcBGCAHARggBwEYIAcAAAAFQZpAFPUBGCAHARggBwEYIAcBGCAHAAAABUGaYBT1ARggBwEYIAcBGCAHARggBwAAAAVBmoAU9QEYIAcBGCAHARggBwEYIAcAAAAFQZqgEvUBGCAHARggBwEYIAcBGCAH"></video>
+<button id="mute">SOUND: ON</button>
+<div id="flash"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const page = $("#page"), btn = $("#doNotPress"), sub = $("#noticeSub");
+  const glc = $("#melt"), spc = $("#space"), emc = $("#embers"), redwash = $("#redwash");
+  const dlgLayer = $("#dialogs"), story = $("#story"), corner = $("#corner");
+  const zoomer = $("#zoomer"), sky = $("#sky"), flash = $("#flash"), muteBtn = $("#mute");
+  const tapc = $("#tapfx"), hint = $("#hint"), nosleep = $("#nosleep");
+  hint.textContent = matchMedia("(pointer: coarse)").matches ? "tap anywhere to make a star" : "click anywhere to make a star";
+  nosleep.muted = true;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = t => t * t * (3 - 2 * t);
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rand = (a = 0, b = 1) => a + Math.random() * (b - a);
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const frames = n => new Promise(r => { const f = () => (--n <= 0 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+
+  let started = false, running = false, mode = "gl", T0 = 0, last = 0, savedScroll = 0, snapCanvas = null, snapW = 0, loops = 0;
+
+  /* ---------------- a snapshot of the top of the page, for the monitor at the end ---------------- */
+  const AGAIN = "Please do not press the button. Again.";
+  const snapIgnore = el => el.parentNode === document.body && el.id !== "page";
+  let monSnap = null, monBusy = false;
+  async function captureTop() {
+    if (monBusy || !window.html2canvas) return;
+    monBusy = true;
+    try {
+      const cw = document.documentElement.clientWidth, ch = innerHeight;
+      const cv = await html2canvas(document.body, {
+        backgroundColor: "#bdbdbd", logging: false, scale: Math.min(window.devicePixelRatio || 1, 2),
+        x: 0, y: 0, scrollX: 0, scrollY: 0, width: cw, height: ch, windowWidth: cw, windowHeight: ch,
+        ignoreElements: snapIgnore,
+        onclone: d => {
+          d.documentElement.style.overflow = "";
+          const pg = d.getElementById("page"); pg.style.cssText = "";
+          pg.querySelectorAll("[style]").forEach(e => { if (e.closest(".panel, .masthead, .navbar, .ticker, .uc, footer, .wrap")) e.style.transform = e.style.opacity = e.style.filter = ""; });
+          const w = pg.querySelector(".wrap"); if (w) w.style.cssText = "";
+          pg.querySelectorAll(".masthead, .navbar, .ticker, .panel, .uc, footer").forEach(e => e.style.cssText = "");
+          const b = d.getElementById("doNotPress"); if (b) b.classList.remove("pressed");
+          const n = d.getElementById("noticeSub"); if (n) n.textContent = AGAIN;
+        }
+      });
+      if (running) monSnap = cv;
+    } catch (e) {}
+    monBusy = false;
+  }
+
+  /* ---------------- tease ---------------- */
+  const teases = ["Please do not press the button.", "We can see you hovering.", "It really is best not to.", "Your cursor is very close to the button.", "Think of the paperclips."];
+  let hoverCount = 0;
+  btn.addEventListener("mouseenter", () => { if (started) return; hoverCount++; sub.textContent = teases[Math.min(hoverCount, teases.length - 1)]; });
+
+  /* ---------------- audio ---------------- */
+  const A = { ctx: null, master: null, muted: false, noise: null, bellBus: null, nextBell: 1e9 };
+  function initAudio() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      A.ctx = new C();
+      const comp = A.ctx.createDynamicsCompressor();
+      A.master = A.ctx.createGain(); A.master.gain.value = A.muted ? 0 : 0.7;
+      A.master.connect(comp); comp.connect(A.ctx.destination);
+      const len = A.ctx.sampleRate * 2, b = A.ctx.createBuffer(1, len, A.ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      A.noise = b;
+    } catch (e) { A.ctx = null; }
+  }
+  const noiseSrc = () => { const s = A.ctx.createBufferSource(); s.buffer = A.noise; s.loop = true; return s; };
+  function env(g, t0, pts) { g.gain.setValueAtTime(pts[0][1], t0 + pts[0][0]); for (let i = 1; i < pts.length; i++) g.gain.linearRampToValueAtTime(pts[i][1], t0 + pts[i][0]); }
+  function sfxClick() {
+    const c = A.ctx; if (!c) return; const t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(40, t + .2);
+    g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+    o.connect(g).connect(A.master); o.start(t); o.stop(t + .3);
+    const n = noiseSrc(), f = c.createBiquadFilter(), ng = c.createGain();
+    f.type = "bandpass"; f.frequency.value = 2500; ng.gain.setValueAtTime(.5, t); ng.gain.exponentialRampToValueAtTime(.001, t + .04);
+    n.connect(f).connect(ng).connect(A.master); n.start(t); n.stop(t + .06);
+  }
+  function sfxKlaxon(t0, dur) {
+    const c = A.ctx; if (!c) return;
+    const o1 = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), g2 = c.createGain();
+    o1.type = "sawtooth"; o2.type = "square"; f.type = "lowpass"; f.frequency.value = 1900; g.gain.value = 0; g2.gain.value = .4;
+    for (let i = 0, t = t0; t < t0 + dur; i++, t += .45) {
+      const fr = i % 2 ? 392 : 523;
+      o1.frequency.setValueAtTime(fr, t); o2.frequency.setValueAtTime(fr * 1.006, t);
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.17, t + .03); g.gain.setValueAtTime(.17, t + .38); g.gain.linearRampToValueAtTime(.0001, t + .44);
+    }
+    o1.connect(f); o2.connect(g2).connect(f); f.connect(g).connect(A.master);
+    o1.start(t0); o2.start(t0); o1.stop(t0 + dur + .1); o2.stop(t0 + dur + .1);
+  }
+  function sfxRumble(t0, dur) {
+    const c = A.ctx; if (!c) return;
+    const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = "lowpass"; f.frequency.setValueAtTime(70, t0); f.frequency.linearRampToValueAtTime(520, t0 + dur * .8);
+    env(g, t0, [[0, 0], [1.5, .55], [dur * .75, .75], [dur, 0]]);
+    n.connect(f).connect(g).connect(A.master); n.start(t0); n.stop(t0 + dur + .1);
+    const o = c.createOscillator(), og = c.createGain(); o.frequency.setValueAtTime(40, t0); o.frequency.linearRampToValueAtTime(26, t0 + dur);
+    env(og, t0, [[0, 0], [2, .4], [dur * .8, .4], [dur, 0]]); o.connect(og).connect(A.master); o.start(t0); o.stop(t0 + dur + .1);
+    const s = c.createOscillator(), sf = c.createBiquadFilter(), sg = c.createGain(); s.type = "sawtooth";
+    s.frequency.setValueAtTime(120, t0); s.frequency.exponentialRampToValueAtTime(28, t0 + dur); sf.type = "lowpass"; sf.frequency.value = 320;
+    env(sg, t0, [[0, 0], [2, .14], [dur, 0]]); s.connect(sf).connect(sg).connect(A.master); s.start(t0); s.stop(t0 + dur + .1);
+  }
+  function sfxSizzle(t0, dur) {
+    const c = A.ctx; if (!c) return;
+    const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = "highpass"; f.frequency.value = 2600; env(g, t0, [[0, 0], [1, .1], [dur - 1, .16], [dur, 0]]);
+    n.connect(f).connect(g).connect(A.master); n.start(t0); n.stop(t0 + dur + .1);
+    const cb = c.createBuffer(1, Math.floor(c.sampleRate * .02), c.sampleRate), d = cb.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+    for (let i = 0; i < 170; i++) {
+      const t = t0 + Math.pow(Math.random(), .8) * dur, s = c.createBufferSource(), cg = c.createGain();
+      s.buffer = cb; s.playbackRate.value = rand(.5, 2); cg.gain.value = rand(.08, .45);
+      s.connect(cg).connect(A.master); s.start(t);
+    }
+  }
+  function sfxWhoosh(t0, dur) {
+    const c = A.ctx; if (!c) return;
+    const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = "bandpass"; f.Q.value = 1.4; f.frequency.setValueAtTime(150, t0); f.frequency.exponentialRampToValueAtTime(2800, t0 + dur * .4); f.frequency.exponentialRampToValueAtTime(90, t0 + dur);
+    env(g, t0, [[0, 0], [dur * .35, .7], [dur, 0]]); n.connect(f).connect(g).connect(A.master); n.start(t0); n.stop(t0 + dur + .1);
+    const o = c.createOscillator(), og = c.createGain(); o.frequency.setValueAtTime(90, t0); o.frequency.exponentialRampToValueAtTime(25, t0 + dur);
+    env(og, t0, [[0, 0], [dur * .3, .5], [dur, 0]]); o.connect(og).connect(A.master); o.start(t0); o.stop(t0 + dur + .1);
+  }
+  function sfxPad(t0) {
+    const c = A.ctx; if (!c) return;
+    const out = c.createGain(), lp = c.createBiquadFilter();
+    out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(.17, t0 + 9);
+    lp.type = "lowpass"; lp.frequency.value = 1100; lp.connect(out).connect(A.master);
+    [55, 82.41, 110, 130.81, 164.81, 196].forEach((fr, i) => {
+      const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+      o.type = i % 2 ? "triangle" : "sine"; o.frequency.value = fr; o.detune.value = rand(-9, 9);
+      g.gain.value = .09; lfo.frequency.value = rand(.04, .13); lg.gain.value = .07;
+      lfo.connect(lg).connect(g.gain); o.connect(g).connect(lp); o.start(t0); lfo.start(t0);
+    });
+    A.padOut = out;
+    A.bellBus = c.createGain(); A.bellBus.gain.value = 1;
+    const dl = c.createDelay(2), fb = c.createGain(), dlp = c.createBiquadFilter();
+    dl.delayTime.value = .48; fb.gain.value = .5; dlp.type = "lowpass"; dlp.frequency.value = 2500;
+    A.bellBus.connect(A.master); A.bellBus.connect(dl); dl.connect(dlp).connect(fb).connect(dl); dlp.connect(A.master);
+  }
+  function bell() {
+    const c = A.ctx; if (!c || !A.bellBus) return; const t = c.currentTime;
+    const f = pick([440, 523.25, 659.25, 783.99, 880, 1046.5, 1318.5]);
+    [[1, .045], [2.01, .012]].forEach(([m, amp]) => {
+      const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * m;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(amp, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 5);
+      o.connect(g).connect(A.bellBus); o.start(t); o.stop(t + 5.2);
+    });
+  }
+  function sfxSwell(t0, dur) {
+    const c = A.ctx; if (!c) return;
+    [196, 246.94, 293.66, 392].forEach((fr, i) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type = i % 2 ? "triangle" : "sine";
+      o.frequency.setValueAtTime(fr * .98, t0); o.frequency.linearRampToValueAtTime(fr, t0 + dur * .6);
+      env(g, t0, [[0, 0], [dur * .65, .05], [dur, 0]]); o.connect(g).connect(A.master); o.start(t0); o.stop(t0 + dur + .1);
+    });
+  }
+  function sfxWind(t0, dur) {
+    const c = A.ctx; if (!c) return;
+    const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = "bandpass"; f.Q.value = .7; f.frequency.setValueAtTime(350, t0); f.frequency.linearRampToValueAtTime(900, t0 + dur * .5); f.frequency.linearRampToValueAtTime(300, t0 + dur);
+    env(g, t0, [[0, 0], [dur * .3, .5], [dur * .7, .4], [dur, 0]]); n.connect(f).connect(g).connect(A.master); n.start(t0); n.stop(t0 + dur + .1);
+  }
+  function sfxCity(t0, dur) {
+    const c = A.ctx; if (!c) return;
+    const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = "lowpass"; f.frequency.value = 380; env(g, t0, [[0, 0], [dur * .3, .16], [dur * .8, .16], [dur, 0]]);
+    n.connect(f).connect(g).connect(A.master); n.start(t0); n.stop(t0 + dur + .1);
+    for (let t = t0 + rand(.5, 2); t < t0 + dur - 1; t += rand(1.6, 3.4)) {
+      const m = noiseSrc(), bf = c.createBiquadFilter(), bg = c.createGain(), l = rand(1.4, 2.4);
+      bf.type = "bandpass"; bf.Q.value = 2; bf.frequency.setValueAtTime(rand(300, 500), t); bf.frequency.linearRampToValueAtTime(rand(180, 260), t + l);
+      env(bg, t, [[0, 0], [l * .5, rand(.06, .14)], [l, 0]]); m.connect(bf).connect(bg).connect(A.master); m.start(t); m.stop(t + l + .05);
+    }
+  }
+  function sfxCrickets(t0, dur) {
+    const c = A.ctx; if (!c) return;
+    for (let t = t0 + .3; t < t0 + dur; t += rand(.5, 1.1)) {
+      const fr = rand(4300, 4700), pan = c.createStereoPanner ? c.createStereoPanner() : null;
+      for (let i = 0; i < 3; i++) {
+        const o = c.createOscillator(), g = c.createGain(), s0 = t + i * .055; o.frequency.value = fr;
+        g.gain.setValueAtTime(0, s0); g.gain.linearRampToValueAtTime(.018, s0 + .012); g.gain.linearRampToValueAtTime(0, s0 + .04);
+        if (pan) { pan.pan.value = rand(-.8, .8); o.connect(g).connect(pan).connect(A.master); } else o.connect(g).connect(A.master);
+        o.start(s0); o.stop(s0 + .05);
+      }
+    }
+  }
+  function sfxOwl(t0) {
+    const c = A.ctx; if (!c) return;
+    [[0, .45, 1], [.7, .25, .9], [1.05, .9, .95]].forEach(([dt, len, m]) => {
+      const t = t0 + dt, o = c.createOscillator(), g = c.createGain(), v = c.createOscillator(), vg = c.createGain();
+      o.frequency.setValueAtTime(400 * m, t); o.frequency.linearRampToValueAtTime(370 * m, t + len);
+      v.frequency.value = 6; vg.gain.value = 6; v.connect(vg).connect(o.frequency);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .06); g.gain.linearRampToValueAtTime(0, t + len);
+      o.connect(g).connect(A.master); o.start(t); v.start(t); o.stop(t + len + .05); v.stop(t + len + .05);
+    });
+  }
+  function sfxHum(t0, dur) {
+    const c = A.ctx; if (!c) return;
+    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = "sawtooth"; o.frequency.value = 50;
+    f.type = "lowpass"; f.frequency.value = 180; env(g, t0, [[0, 0], [dur * .5, .07], [dur - .05, .09], [dur, 0]]);
+    o.connect(f).connect(g).connect(A.master); o.start(t0); o.stop(t0 + dur + .1);
+    const w = c.createOscillator(), wg = c.createGain(); w.frequency.value = 7800;
+    env(wg, t0, [[0, 0], [dur * .7, .004], [dur, 0]]); w.connect(wg).connect(A.master); w.start(t0); w.stop(t0 + dur + .1);
+  }
+  function sfxDing(t0) {
+    const c = A.ctx; if (!c) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((fr, i) => {
+      const t = t0 + i * .09, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+      o.frequency.value = fr; o2.type = "triangle"; o2.frequency.value = fr * 2;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.09, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 1.6);
+      o.connect(g); o2.connect(g); g.connect(A.master); o.start(t); o2.start(t); o.stop(t + 1.7); o2.stop(t + 1.7);
+    });
+  }
+  muteBtn.addEventListener("click", () => {
+    A.muted = !A.muted; muteBtn.textContent = A.muted ? "SOUND: OFF" : "SOUND: ON";
+    if (A.ctx) A.master.gain.setTargetAtTime(A.muted ? 0 : .7, A.ctx.currentTime, .05);
+  });
+
+  /* ---------------- WebGL melt ---------------- */
+  let gl = null, glU = {}, glReady = false;
+  const VS = `attribute vec2 p; varying vec2 vUv; void main(){ vUv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }`;
+  const FS = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D u_tex;
+uniform float u_time, u_melt, u_burn, u_alarm, u_aspect;
+float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x), u.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=.5; } return v; }
+void main(){
+  vec2 uv = vUv;
+  float m = u_melt;
+  float x = uv.x * u_aspect;
+  float n = noise(vec2(x*5.0, 1.7))*.55 + noise(vec2(x*17.0, 4.1))*.3 + noise(vec2(x*58.0, 9.3))*.15;
+  n = pow(n, 1.7);
+  float drip = m*m*(.04 + n*1.7);
+  float stretch = drip * (.3 + .7*uv.y);
+  float wob = (noise(vec2(uv.y*4.0 - u_time*.7, x*2.0)) - .5) * .035 * m;
+  float shimmer = (sin(uv.y*60.0 + u_time*8.0)*.0025 + sin(uv.y*23.0 - u_time*5.0)*.002) * m;
+  vec2 s = vec2(clamp(uv.x + wob + shimmer, 0., 1.), uv.y - stretch);
+  float ca = .005*m + .004*u_alarm;
+  vec3 col;
+  col.r = texture2D(u_tex, vec2(clamp(s.x+ca,0.,1.), s.y)).r;
+  col.g = texture2D(u_tex, s).g;
+  col.b = texture2D(u_tex, vec2(clamp(s.x-ca,0.,1.), s.y)).b;
+  float alpha = s.y < 0. ? 0. : 1.;
+  float lum = dot(col, vec3(.299,.587,.114));
+  col = mix(col, vec3(lum*1.25, lum*.12, lum*.08), u_alarm*.6);
+  col = mix(col, col*vec3(1.12,.82,.6) + vec3(.03,.008,0.), m*.6);
+  float edge = 1. - smoothstep(0., .04 + .06*m, s.y);
+  float mm = smoothstep(.02, .25, m);
+  col = mix(col, vec3(1.,.42,.08), edge*mm*.9);
+  col += vec3(1.,.85,.5) * pow(edge, 5.) * mm * .7;
+  if (u_burn > 0.) {
+    float b = fbm(vec2(s.x*u_aspect, s.y)*3.2 + vec2(3.1, u_time*.04));
+    float th = u_burn*.78 + .1;
+    float d = b - th;
+    alpha *= smoothstep(0., .012, d);
+    float glow = 1. - smoothstep(0., .055, d);
+    vec3 fire = mix(vec3(1.,.97,.75), vec3(1.,.32,.04), smoothstep(0., .03, d));
+    float charA = 1. - smoothstep(.03, .15, d);
+    col = mix(col, col*.22 + vec3(.05,.02,0.), charA*.88);
+    col = mix(col, fire, glow);
+    col += fire * glow * .4;
+  }
+  gl_FragColor = vec4(col, alpha);
+}`;
+  function initGL(snap) {
+    try {
+      gl = glc.getContext("webgl", { premultipliedAlpha: false, alpha: true, antialias: false });
+      if (!gl) return false;
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
+      gl.useProgram(prog);
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, snap);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      ["u_tex", "u_time", "u_melt", "u_burn", "u_alarm", "u_aspect"].forEach(k => glU[k] = gl.getUniformLocation(prog, k));
+      glc.width = snap.width; glc.height = snap.height;
+      gl.uniform1i(glU.u_tex, 0);
+      return true;
+    } catch (e) { console.warn("WebGL melt unavailable:", e); return false; }
+  }
+  function drawGL(t, melt, burn, alarm) {
+    gl.viewport(0, 0, glc.width, glc.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(glU.u_time, t); gl.uniform1f(glU.u_melt, melt); gl.uniform1f(glU.u_burn, burn);
+    gl.uniform1f(glU.u_alarm, alarm); gl.uniform1f(glU.u_aspect, glc.width / glc.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+
+  /* ---------------- space ---------------- */
+  const S = { ctx: null, w: 0, h: 0, dpr: 1, stars: [], gals: [], nebs: [], deep: null, pad: 0, speed: .012, mx: 0, my: 0, tx: 0, ty: 0, t: 0, inited: false };
+  const starCols = ["255,255,255", "205,222,255", "255,238,214", "180,200,255", "255,214,186"];
+  function newStar(s, init) {
+    s = s || {};
+    s.x = gauss() * .7; s.y = gauss() * .7; s.z = init ? rand(.03, 1) : rand(.85, 1);
+    s.s = Math.random() < .07 ? rand(1.6, 2.6) : rand(.55, 1.3); s.c = pick(starCols); s.ph = rand(0, 6.28);
+    return s;
+  }
+  function makeGalaxy(kind, core, arm) {
+    const N = 300, cv = document.createElement("canvas"); cv.width = cv.height = N;
+    const c = cv.getContext("2d"), cx = N / 2; c.globalCompositeOperation = "lighter";
+    let g = c.createRadialGradient(cx, cx, 0, cx, cx, N / 2);
+    g.addColorStop(0, `rgba(${core},.8)`); g.addColorStop(.07, `rgba(${core},.45)`); g.addColorStop(.35, `rgba(${arm},.07)`); g.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = g; c.fillRect(0, 0, N, N);
+    if (kind === "spiral") {
+      const arms = Math.random() < .4 ? 3 : 2, wind = rand(3.5, 5.5);
+      for (let i = 0; i < 6000; i++) {
+        const t = Math.pow(Math.random(), .8), a = (i % arms) * Math.PI * 2 / arms + t * wind + gauss() * .28 * (1 - t * .4);
+        const r = t * N * .46 + gauss() * 3.5, x = cx + Math.cos(a) * r, y = cx + Math.sin(a) * r;
+        const col = Math.random() < .05 ? "255,130,190" : (t < .22 ? core : arm);
+        c.fillStyle = `rgba(${col},${((1 - t) * .5 + .12) * .6})`;
+        const z = Math.random() < .03 ? 2 : 1; c.fillRect(x, y, z, z);
+      }
+    } else {
+      for (let i = 0; i < 2800; i++) { const r = Math.abs(gauss()) * N * .13, a = rand(0, 6.28); c.fillStyle = `rgba(${core},.35)`; c.fillRect(cx + Math.cos(a) * r, cx + Math.sin(a) * r * .8, 1, 1); }
+    }
+    g = c.createRadialGradient(cx, cx, 0, cx, cx, N * .06); g.addColorStop(0, "rgba(255,250,235,1)"); g.addColorStop(1, "rgba(255,230,190,0)");
+    c.fillStyle = g; c.fillRect(0, 0, N, N);
+    return cv;
+  }
+  function makeNebula(cols) {
+    const N = 512, cv = document.createElement("canvas"); cv.width = cv.height = N;
+    const c = cv.getContext("2d"); c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 70; i++) {
+      const x = N / 2 + gauss() * N * .14, y = N / 2 + gauss() * N * .1, r = rand(N * .06, N * .24);
+      const g = c.createRadialGradient(x, y, 0, x, y, r); const col = pick(cols);
+      g.addColorStop(0, `rgba(${col},.07)`); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, N, N);
+    }
+    return cv;
+  }
+  function makeDeep() {
+    const pad = S.pad = Math.round(70 * S.dpr), W = S.w + pad * 2, H = S.h + pad * 2;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 26; i++) {
+      const u = Math.random(), x = u * W, y = (.15 + u * .7 + gauss() * .05) * H, r = rand(.08, .2) * Math.max(W, H);
+      const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${pick(["90,90,170", "120,80,150", "70,110,160"])},.035)`); g.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+    }
+    const count = Math.min(11000, Math.floor(W * H / 220));
+    for (let i = 0; i < count; i++) {
+      let x, y;
+      if (Math.random() < .45) { const u = Math.random(); x = u * W; y = (.15 + u * .7 + gauss() * .07) * H; } else { x = Math.random() * W; y = Math.random() * H; }
+      c.fillStyle = `rgba(${pick(starCols)},${rand(.12, .65)})`; const z = Math.random() < .02 ? 1.6 * S.dpr : S.dpr * .9; c.fillRect(x, y, z, z);
+    }
+    S.deep = cv;
+  }
+  function resetGal(g, init) {
+    g.z = init ? rand(1.2, 7) : rand(6, 7.5); g.x = rand(-1.4, 1.4); g.y = rand(-.9, .9);
+    g.rot = rand(0, 6.28); g.spin = rand(-.02, .02); g.tilt = rand(.3, 1); g.size = rand(.18, .4); g.sp = pick(S.galSprites);
+  }
+  function spaceResize() {
+    S.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    S.w = spc.width = Math.floor(innerWidth * S.dpr); S.h = spc.height = Math.floor(innerHeight * S.dpr);
+    emc.width = S.w; emc.height = S.h;
+    makeDeep();
+  }
+  function initSpace() {
+    if (!S.inited) {
+      S.ctx = spc.getContext("2d");
+      S.galSprites = [
+        makeGalaxy("spiral", "255,225,180", "150,180,255"), makeGalaxy("spiral", "255,210,170", "190,160,255"),
+        makeGalaxy("spiral", "255,235,200", "130,200,255"), makeGalaxy("ellip", "255,215,175", "255,215,175"),
+        makeGalaxy("spiral", "255,200,160", "255,170,200")
+      ];
+      S.nebSprites = [makeNebula(["160,60,200", "60,90,220", "200,60,120"]), makeNebula(["40,160,180", "60,80,200", "120,60,200"]), makeNebula(["200,90,60", "160,50,140", "80,60,200"])];
+      S.inited = true;
+    }
+    spaceResize();
+    const N = Math.min(2200, Math.floor(innerWidth * innerHeight / 650));
+    S.stars = []; for (let i = 0; i < N; i++) S.stars.push(newStar(null, true));
+    S.gals = []; for (let i = 0; i < 8; i++) { const g = {}; resetGal(g, true); S.gals.push(g); }
+    S.nebs = S.nebSprites.map((sp, i) => ({ sp, x: [.25, .75, .55][i], y: [.3, .65, .2][i], s: rand(.9, 1.3), a: rand(.5, .8), r: rand(0, 6.28) }));
+    S.speed = .012; S.t = 0;
+  }
+  function renderSpace(dt) {
+    const c = S.ctx, w = S.w, h = S.h, f = Math.max(w, h) * .55;
+    S.t += dt;
+    S.mx += (S.tx - S.mx) * Math.min(1, dt * 1.5); S.my += (S.ty - S.my) * Math.min(1, dt * 1.5);
+    const camX = S.mx * .12, camY = S.my * .08;
+    const warp = clamp((S.speed - .08) / 1.2);
+    c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+    c.fillStyle = warp > .03 ? `rgba(1,2,8,${1 - warp * .8})` : "#010208"; c.fillRect(0, 0, w, h);
+    c.globalAlpha = 1 - warp * .75;
+    c.drawImage(S.deep, -S.pad - S.mx * S.pad * .6, -S.pad - S.my * S.pad * .6);
+    c.globalCompositeOperation = "lighter";
+    const big = Math.max(w, h);
+    for (const n of S.nebs) {
+      n.r += dt * .004; const sz = big * 1.1 * n.s;
+      c.save(); c.globalAlpha = n.a * (1 - warp * .6);
+      c.translate(w * n.x - S.mx * 30 * S.dpr, h * n.y - S.my * 20 * S.dpr); c.rotate(n.r);
+      c.drawImage(n.sp, -sz / 2, -sz / 2, sz, sz); c.restore();
+    }
+    for (const g of S.gals) {
+      g.z -= S.speed * dt * .3; if (g.z < .35) resetGal(g);
+      g.rot += g.spin * dt;
+      const px = w / 2 + (g.x - camX * .5) / g.z * f, py = h / 2 + (g.y - camY * .5) / g.z * f;
+      const sz = g.size * f / g.z; if (px < -sz || px > w + sz || py < -sz || py > h + sz) continue;
+      const a = clamp((7.5 - g.z) / 2.5) * clamp((g.z - .35) / .8);
+      c.save(); c.globalAlpha = a * .9; c.translate(px, py); c.rotate(g.rot); c.scale(1, g.tilt);
+      c.drawImage(g.sp, -sz / 2, -sz / 2, sz, sz); c.restore();
+    }
+    c.globalAlpha = 1;
+    const trail = 1 + warp * 9;
+    for (const s of S.stars) {
+      s.z -= S.speed * dt;
+      if (s.z <= .015) { newStar(s); continue; }
+      const px = w / 2 + (s.x - camX) / s.z * f, py = h / 2 + (s.y - camY) / s.z * f;
+      if ((px < -50 || px > w + 50 || py < -50 || py > h + 50)) { if (s.z < .6) newStar(s); continue; }
+      const depth = 1 - s.z, r = (.35 + depth * depth * 2.4) * s.s * S.dpr;
+      const a = clamp(depth * 1.5) * (.82 + .18 * Math.sin(S.t * 3 + s.ph));
+      if (warp > .02) {
+        const pz = Math.min(1, s.z + S.speed * dt * trail);
+        const qx = w / 2 + (s.x - camX) / pz * f, qy = h / 2 + (s.y - camY) / pz * f;
+        c.strokeStyle = `rgba(${s.c},${a})`; c.lineWidth = Math.max(.6, r);
+        c.beginPath(); c.moveTo(qx, qy); c.lineTo(px, py); c.stroke();
+      } else if (r < 1.4) {
+        c.fillStyle = `rgba(${s.c},${a})`; c.fillRect(px - r / 2, py - r / 2, r, r);
+      } else {
+        c.fillStyle = `rgba(${s.c},${a})`; c.beginPath(); c.arc(px, py, r / 2, 0, 6.283); c.fill();
+        if (r > 2.6) { c.fillStyle = `rgba(${s.c},${a * .12})`; c.beginPath(); c.arc(px, py, r * 2, 0, 6.283); c.fill(); }
+      }
+    }
+    if (P.active) drawPlanet(c, w, h);
+  }
+  window.addEventListener("pointermove", e => { S.tx = e.clientX / innerWidth * 2 - 1; S.ty = e.clientY / innerHeight * 2 - 1; });
+  window.addEventListener("resize", () => { if (running && spc.style.display === "block" && glc.style.display !== "block") spaceResize(); });
+
+  /* ---------------- the planet ---------------- */
+  const P = { W: 1024, H: 512, row: 0, col: null, cloud: null, lights: null, seed: 0, PS: 448, spr: null, sctx: null, img: null, tbl: null, rot: 0, R: 0, active: false };
+  function h3(x, y, z) { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+  function vn3(x, y, z) {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+    return lerp(lerp(lerp(h3(xi, yi, zi), h3(xi + 1, yi, zi), u), lerp(h3(xi, yi + 1, zi), h3(xi + 1, yi + 1, zi), u), v),
+                lerp(lerp(h3(xi, yi, zi + 1), h3(xi + 1, yi, zi + 1), u), lerp(h3(xi, yi + 1, zi + 1), h3(xi + 1, yi + 1, zi + 1), u), v), w);
+  }
+  function fbm3(x, y, z, o) { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * vn3(x, y, z); x *= 2.02; y *= 2.02; z *= 2.02; a *= .5; } return s; }
+  function genPlanetRows(n) {
+    const W = P.W, H = P.H;
+    if (!P.col) { P.col = new Float32Array(W * H * 3); P.cloud = new Float32Array(W * H); P.lights = new Float32Array(W * H); P.seed = rand(0, 100); }
+    const sd = P.seed;
+    for (let k = 0; k < n && P.row < H; k++, P.row++) {
+      const y = P.row, lat = (.5 - (y + .5) / H) * Math.PI, cl = Math.cos(lat), sl = Math.sin(lat);
+      for (let x = 0; x < W; x++) {
+        const lon = (x + .5) / W * Math.PI * 2, px = cl * Math.cos(lon), py = sl, pz = cl * Math.sin(lon);
+        const wx = fbm3(px * 1.5 + sd, py * 1.5, pz * 1.5, 3) - .5;
+        const hgt = fbm3(px * 1.7 + wx * 1.3 + sd, py * 1.7 + wx, pz * 1.7 - wx, 6);
+        const i = y * W + x, j = i * 3, sea = .5;
+        let r, g, b;
+        const ice = Math.abs(lat) > 1.18 + (hgt - .5) * .6;
+        if (ice) { r = .9; g = .93; b = .96; }
+        else if (hgt < sea) { const d = clamp((sea - hgt) * 6); r = lerp(.12, .03, d); g = lerp(.38, .11, d); b = lerp(.58, .3, d); }
+        else {
+          const e = (hgt - sea) / (1 - sea), moist = fbm3(px * 3 + 40, py * 3, pz * 3, 3);
+          const dry = clamp((.55 - moist) * 3 + Math.max(0, .4 - Math.abs(lat)) * .8);
+          r = lerp(.2, .6, dry); g = lerp(.36, .52, dry); b = lerp(.17, .33, dry);
+          const mnt = clamp((e - .22) * 3); r = lerp(r, .45, mnt); g = lerp(g, .42, mnt); b = lerp(b, .38, mnt);
+          if (e < .04) { r = .7; g = .66; b = .5; }
+          const v = vn3(px * 46, py * 46, pz * 46);
+          P.lights[i] = v > .7 ? (v - .7) / .3 * (1 - dry * .6) : 0;
+        }
+        P.col[j] = r; P.col[j + 1] = g; P.col[j + 2] = b;
+        const c = fbm3(px * 2.4 + wx * 2.2 + 70, py * 4.2, pz * 2.4, 5);
+        P.cloud[i] = clamp((c - .47) * 3.2);
+      }
+    }
+  }
+  function buildPlanetTables() {
+    const N = P.PS; P.spr = document.createElement("canvas"); P.spr.width = P.spr.height = N;
+    P.sctx = P.spr.getContext("2d"); P.img = P.sctx.createImageData(N, N);
+    let L = [-.93, -.3, .2]; const ll = Math.hypot(L[0], L[1], L[2]); L = L.map(v => v / ll);
+    const pix = [], row = [], lon = [], light = [], rim = [], aa = [];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const nx = (i + .5) / N * 2 - 1, ny = (j + .5) / N * 2 - 1, d = nx * nx + ny * ny; if (d >= 1) continue;
+      const nz = Math.sqrt(1 - d), lat = Math.asin(-ny);
+      pix.push(j * N + i); row.push(Math.min(P.H - 1, Math.floor((.5 - lat / Math.PI) * P.H)));
+      lon.push(Math.atan2(nx, nz) / (Math.PI * 2) * P.W); light.push(nx * L[0] + ny * L[1] + nz * L[2]);
+      rim.push(Math.pow(1 - nz, 2.2)); aa.push(clamp((1 - Math.sqrt(d)) * N * .5));
+    }
+    P.tbl = { pix: Int32Array.from(pix), row: Int32Array.from(row), lon: Float32Array.from(lon), light: Float32Array.from(light), rim: Float32Array.from(rim), aa: Float32Array.from(aa) };
+  }
+  function renderPlanetSprite() {
+    const T = P.tbl, d = P.img.data, W = P.W, rp = P.rot * W, n = T.pix.length;
+    for (let k = 0; k < n; k++) {
+      let u = (T.lon[k] + rp) % W; if (u < 0) u += W;
+      const ti = T.row[k] * W + (u | 0), j = ti * 3, L = T.light[k];
+      const day = clamp(L * 4 + .2), lit = Math.max(0, L), cl = P.cloud[ti];
+      let r = lerp(P.col[j], 1, cl * .9), g = lerp(P.col[j + 1], 1, cl * .9), b = lerp(P.col[j + 2], 1, cl * .9);
+      const sh = .03 + lit * 1.15; r *= sh; g *= sh; b *= sh;
+      const dusk = Math.exp(-(L * 9) * (L * 9)) * (1 - cl * .5); r += dusk * .13; g += dusk * .05; b += dusk * .03;
+      const li = P.lights[ti] * (1 - cl) * (1 - day); r += li; g += li * .65; b += li * .3;
+      const rm = T.rim[k], ra = day * .9 + .1; r = r * (1 - rm * .5) + rm * .35 * ra; g = g * (1 - rm * .5) + rm * .55 * ra; b = b * (1 - rm * .5) + rm * ra;
+      const o = T.pix[k] * 4; d[o] = r * 255; d[o + 1] = g * 255; d[o + 2] = b * 255; d[o + 3] = T.aa[k] * 255;
+    }
+    P.sctx.putImageData(P.img, 0, 0);
+  }
+  function drawPlanet(c, w, h) {
+    const R = P.R * S.dpr; if (R < .3) return;
+    const cx = w / 2, cy = h / 2;
+    c.globalCompositeOperation = "lighter";
+    const g = c.createRadialGradient(cx, cy, R * .92, cx, cy, R * 1.32);
+    g.addColorStop(0, "rgba(90,150,255,.4)"); g.addColorStop(1, "rgba(40,80,200,0)");
+    c.fillStyle = g; c.fillRect(Math.max(0, cx - R * 1.4), Math.max(0, cy - R * 1.4), Math.min(w, R * 2.8), Math.min(h, R * 2.8));
+    c.globalCompositeOperation = "source-over";
+    if (R < 2.5) { c.fillStyle = "rgba(190,215,255,.95)"; c.beginPath(); c.arc(cx, cy, Math.max(.8, R), 0, 6.283); c.fill(); }
+    else c.drawImage(P.spr, cx - R, cy - R, R * 2, R * 2);
+  }
+  /* ---------------- the journey: one continuous zoom ---------------- */
+  const J = { on: false };
+  const sstep = (a, b, x) => ease(clamp((x - a) / (b - a)));
+  function zAt(t) {
+    const tau = t - J.t0, a = J.a, d = J.d, r = J.r;
+    if (tau <= 0) return 0;
+    if (tau < a) return r * tau * tau / (2 * a);
+    if (tau < J.T - d) return r * (tau - a / 2);
+    if (tau < J.T) return J.ZE - r * (J.T - tau) * (J.T - tau) / (2 * d);
+    return J.ZE;
+  }
+  function tOfZ(Z) {
+    const a = J.a, d = J.d, r = J.r; let tau;
+    if (Z < r * a / 2) tau = Math.sqrt(2 * a * Z / r);
+    else if (Z < J.ZE - r * d / 2) tau = Z / r + a / 2;
+    else tau = J.T - Math.sqrt(Math.max(0, 2 * d * (J.ZE - Z) / r));
+    return J.t0 + tau;
+  }
+  function startJourney(t) {
+    J.on = true; J.t0 = t; J.r = .72; J.a = 3; J.d = 3.5; J.landed = false;
+    if (P.row < P.H) genPlanetRows(P.H);
+    if (!P.tbl) buildPlanetTables();
+    buildHouse();
+    J.T = J.ZE / J.r + J.a / 2 + J.d / 2;
+    J.landT = J.t0 + J.T;
+    initDescent();
+    J.bellStop = tOfZ(12);
+    if (A.ctx) {
+      const at = x => A.ctx.currentTime + Math.max(0, x - t);
+      sfxSwell(at(t + .2), 7);
+      const w0 = tOfZ(9), w1 = tOfZ(12.6); sfxWind(at(w0), w1 - w0);
+      const c0 = tOfZ(11.2), c1 = tOfZ(15.2); sfxCity(at(c0), c1 - c0);
+      if (A.padOut) A.padOut.gain.setTargetAtTime(0, at(tOfZ(15.5)), 2);
+      const k0 = tOfZ(15.4), k1 = tOfZ(J.zw0 + 1.2); sfxCrickets(at(k0), k1 - k0);
+      sfxOwl(at(tOfZ(18.6)));
+      const h0 = tOfZ(J.zw0 + .6); sfxHum(at(h0), J.landT - h0 + .1);
+      sfxDing(at(J.landT + .15));
+    }
+  }
+
+  /* ---------------- clouds ---------------- */
+  const F = { sprites: null, puffs: [] };
+  function makePuff(rgb) {
+    const N = 256, cv = document.createElement("canvas"); cv.width = cv.height = N; const c = cv.getContext("2d");
+    for (let i = 0; i < 10; i++) {
+      const x = N / 2 + gauss() * 22, y = N / 2 + gauss() * 14, r = rand(45, 90);
+      const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},.22)`); g.addColorStop(1, `rgba(${rgb},0)`);
+      c.fillStyle = g; c.fillRect(0, 0, N, N);
+    }
+    return cv;
+  }
+  function initDescent() {
+    if (!F.sprites) F.sprites = ["255,255,255", "255,214,190", "222,204,255"].map(makePuff);
+    F.puffs = [];
+    for (let i = 0; i < 130; i++) F.puffs.push({ z0: rand(9, 11.5), x: gauss() * .8, y: gauss() * .6, s: rand(.5, 1.3), sp: pick(F.sprites) });
+    F.puffs.sort((a, b) => b.z0 - a.z0);
+    buildCity();
+  }
+  function renderDescent(Z, dt) {
+    const c = E.ctx, w = emc.width, h = emc.height, M = Math.max(w, h);
+    const hz = sstep(8.5, 9.8, Z), cityA = sstep(10.6, 12.2, Z);
+    c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.clearRect(0, 0, w, h);
+    if (hz > 0) {
+      c.globalAlpha = hz; const g = c.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#262b66"); g.addColorStop(.55, "#875889"); g.addColorStop(1, "#e69a6a"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    }
+    if (cityA > 0) renderCity(c, w, h, Z, cityA, dt);
+    c.globalCompositeOperation = "source-over";
+    for (const p of F.puffs) {
+      const rel = Z - p.z0; if (rel < -2.2 || rel > 2) continue;
+      const sc = Math.pow(2, rel), sz = p.s * sc * .5 * M, px = w / 2 + p.x * sc * .55 * M, py = h / 2 + p.y * sc * .55 * M;
+      if (px < -sz || px > w + sz || py < -sz || py > h + sz) continue;
+      c.globalAlpha = sstep(-2.2, -.9, rel) * (1 - sstep(1, 2, rel)) * .92;
+      c.drawImage(p.sp, px - sz / 2, py - sz / 2, sz, sz);
+    }
+    c.globalAlpha = 1;
+  }
+
+  /* ---------------- the city at night ---------------- */
+  const C = {};
+  function makeCityTile() {
+    const N = 1024, B = 64, cv = document.createElement("canvas"); cv.width = cv.height = N; const c = cv.getContext("2d");
+    c.globalCompositeOperation = "lighter";
+    const cols = ["255,205,140", "255,238,200", "255,186,110", "175,205,255"];
+    for (let by = 0; by < 16; by++) for (let bx = 0; bx < 16; bx++) {
+      const park = Math.random() < .12, dens = park ? .02 : .25 + .75 * Math.random();
+      c.fillStyle = `rgba(255,170,90,${dens * .05})`; c.fillRect(bx * B + 5, by * B + 5, B - 10, B - 10);
+      const n = Math.round(dens * 70);
+      for (let i = 0; i < n; i++) {
+        const r = Math.random(), col = r < .5 ? cols[0] : r < .8 ? cols[1] : r < .92 ? cols[2] : cols[3];
+        c.fillStyle = `rgba(${col},${rand(.3, .85)})`; const z = rand(1, 2);
+        c.fillRect(bx * B + rand(7, B - 7), by * B + rand(7, B - 7), z, z);
+      }
+    }
+    const lampLine = (x1, y1, x2, y2, major) => {
+      const vert = x1 === x2;
+      c.fillStyle = `rgba(255,160,70,${major ? .09 : .045})`;
+      const gw = major ? 7 : 4;
+      if (vert) c.fillRect(x1 - gw / 2, y1, gw, y2 - y1); else c.fillRect(x1, y1 - gw / 2, x2 - x1, gw);
+      c.fillStyle = `rgba(255,222,165,${major ? .9 : .62})`; const z = major ? 2.2 : 1.5;
+      for (let u = 4; u < B; u += 8) { const x = vert ? x1 : x1 + u, y = vert ? y1 + u : y1; c.fillRect(x - z / 2, y - z / 2, z, z); }
+    };
+    for (let n = 0; n < 16; n++) for (let m = 0; m < 16; m++) {
+      const major = n % 4 === 0;
+      for (const dup of n === 0 ? [0, N] : [n * B]) {
+        if (major || Math.random() > .14) lampLine(dup, m * B, dup, (m + 1) * B, major);
+        if (major || Math.random() > .14) lampLine(m * B, dup, (m + 1) * B, dup, major);
+      }
+    }
+    return cv;
+  }
+  function buildCity() {
+    const rot = rand(-.5, .5), cs = Math.cos(rot), sn = Math.sin(rot);
+    C.rot = rot;
+    const th = rand(0, 6.283); C.ox = Math.cos(th) * .34; C.oy = Math.sin(th) * .34;
+    buildCountry();
+    if (!C.tile) C.tile = makeCityTile();
+    C.pat = null;
+    const lv = [{ sp: .16, R: 2.4, lw: 2.1, keep: .96 }, { sp: .04, R: .62, lw: 1.35, keep: .9 }, { sp: .01, R: .16, lw: 1, keep: .85 }];
+    C.levels = lv.map((L, li) => {
+      const segs = [], n = Math.ceil(L.R / L.sp), off = L.sp * .5;
+      for (let dir = 0; dir < 2; dir++) for (let i = -n; i < n; i++) {
+        const c0 = i * L.sp + off + (li === 0 ? gauss() * L.sp * .05 : 0);
+        for (let j = -n; j < n; j++) {
+          if (Math.random() > L.keep) continue;
+          const a = j * L.sp + off, b = a + L.sp;
+          const p1 = dir ? [c0, a] : [a, c0], p2 = dir ? [c0, b] : [b, c0];
+          if (Math.hypot(p1[0], p1[1]) > L.R) continue;
+          segs.push(p1[0] * cs - p1[1] * sn, p1[0] * sn + p1[1] * cs, p2[0] * cs - p2[1] * sn, p2[0] * sn + p2[1] * cs);
+        }
+      }
+      const dots = [], nd = 0, segN = segs.length / 4;
+      for (let k = 0; k < nd; k++) {
+        const s = Math.floor(Math.random() * segN) * 4, u = Math.random();
+        const x = lerp(segs[s], segs[s + 2], u), y = lerp(segs[s + 1], segs[s + 3], u);
+        const dx = segs[s + 2] - segs[s], dy = segs[s + 3] - segs[s + 1], ln = Math.hypot(dx, dy) || 1;
+        const side = (Math.random() < .5 ? -1 : 1) * L.sp * Math.pow(Math.random(), .7) * .46;
+        if (Math.hypot(x, y) < .006) continue;
+        dots.push(x - dy / ln * side, y + dx / ln * side, Math.random());
+      }
+      const grp = new Uint8Array(segs.length / 4).map(() => Math.random() < .2 ? 2 : Math.random() < .5 ? 1 : 0);
+      return Object.assign({}, L, { segs: Float32Array.from(segs), dots: Float32Array.from(dots), grp });
+    });
+    C.motor = [0, 1].map(() => {
+      const pts = [], a = rand(0, Math.PI), ca = Math.cos(a), sa = Math.sin(a), amp = rand(.15, .4), fr = rand(.8, 1.6), ph = rand(0, 6), o = rand(-.6, .6);
+      for (let x = -2.6; x <= 2.6; x += .02) { const y = o + Math.sin(x * fr + ph) * amp; pts.push(x * ca - y * sa, x * sa + y * ca); }
+      return Float32Array.from(pts);
+    });
+    C.cars = [];
+    for (let i = 0; i < 300; i++) {
+      if (i < 120) C.cars.push({ m: i % 2, u: Math.random(), v: rand(.006, .012) * (Math.random() < .5 ? 1 : -1) });
+      else { const S4 = C.levels[i < 230 ? 0 : 1].segs; C.cars.push({ lv: i < 230 ? 0 : 1, seg: Math.floor(Math.random() * S4.length / 4) * 4, u: Math.random(), v: rand(.12, .35) * (Math.random() < .5 ? 1 : -1) }); }
+    }
+  }
+  const CO = {};
+  function buildCountry() {
+    const F = .006, n = 18, v = [];
+    for (let j = -n; j <= n; j++) { const row = []; for (let i = -n; i <= n; i++) row.push([i * F + gauss() * F * .18, j * F + gauss() * F * .18]); v.push(row); }
+    const pal = ["17,24,20", "22,24,18", "15,20,22", "20,22,21", "18,21,15", "13,17,15"];
+    CO.cells = [];
+    for (let j = 0; j < n * 2; j++) for (let i = 0; i < n * 2; i++) {
+      const q = [v[j][i], v[j][i + 1], v[j + 1][i + 1], v[j + 1][i]];
+      const mx = (q[0][0] + q[2][0]) / 2, my = (q[0][1] + q[2][1]) / 2, r = Math.hypot(mx, my);
+      CO.cells.push({ q, col: pick(pal), a: rand(.45, .85) * (1 - sstep(.07, .105, r)), wood: Math.random() < .08 });
+    }
+    const ph = rand(0, 6), amp = rand(.006, .012), fr = rand(25, 40), lr = rand(0, 3.14), lc = Math.cos(lr), ls = Math.sin(lr);
+    const off = .0042 - Math.sin(ph) * amp;
+    CO.lane = []; for (let x = -.16; x <= .16; x += .0015) { const y = off + Math.sin(x * fr + ph) * amp; CO.lane.push(x * lc - y * ls, x * ls + y * lc); }
+    CO.cars = [{ u: Math.random(), v: .03 }, { u: Math.random(), v: -.025 }];
+    CO.farms = []; for (let i = 0; i < 34; i++) { const r = rand(.015, .14), a = rand(0, 6.28); CO.farms.push([Math.cos(a) * r, Math.sin(a) * r, rand(.6, 1.2)]); }
+  }
+  function renderCountry(c, w, h, k, alpha, dt, Xw, Yw, d, Z) {
+    const fa = alpha * sstep(18 * d, 50 * d, .006 * k);
+    if (fa > .01) {
+      for (const cell of CO.cells) {
+        const q = cell.q, x0 = Xw(q[0][0], q[0][1]); if (x0 < -200 * d && Xw(q[2][0], q[2][1]) < -200 * d) continue;
+        c.beginPath(); c.moveTo(x0, Yw(q[0][0], q[0][1]));
+        for (let i = 1; i < 4; i++) c.lineTo(Xw(q[i][0], q[i][1]), Yw(q[i][0], q[i][1]));
+        c.closePath();
+        c.fillStyle = cell.wood ? `rgba(6,10,8,${fa * cell.a})` : `rgba(${cell.col},${fa * cell.a})`; c.fill();
+        c.strokeStyle = `rgba(3,5,4,${fa * cell.a * .55})`; c.lineWidth = clamp(.0001 * k, 1, 7 * d); c.stroke();
+      }
+    }
+    // the lane
+    const la = alpha * sstep(14 * d, 40 * d, .006 * k);
+    if (la > .01) {
+      c.beginPath(); const L = CO.lane;
+      for (let i = 0; i < L.length; i += 2) { const x = Xw(L[i], L[i + 1]), y = Yw(L[i], L[i + 1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.strokeStyle = `rgba(110,112,120,${.35 * la})`; c.lineWidth = Math.max(1 * d, .00028 * k); c.lineJoin = "round"; c.stroke();
+      c.globalCompositeOperation = "lighter";
+      for (const car of CO.cars) {
+        car.u = (car.u + car.v * dt / .32 + 1) % 1; const n = L.length / 2 - 1, f = car.u * n, i = Math.floor(f) * 2, t = f % 1;
+        const x = Xw(lerp(L[i], L[i + 2], t), lerp(L[i + 1], L[i + 3], t)), y = Yw(lerp(L[i], L[i + 2], t), lerp(L[i + 1], L[i + 3], t));
+        const g = c.createRadialGradient(x, y, 0, x, y, 10 * d); g.addColorStop(0, `rgba(255,250,230,${la})`); g.addColorStop(1, "rgba(255,240,200,0)");
+        c.fillStyle = g; c.fillRect(x - 10 * d, y - 10 * d, 20 * d, 20 * d);
+      }
+      c.globalCompositeOperation = "source-over";
+    }
+    // the house itself, seen from above: garden, wall, trees, roof, light from the front window
+    const hw = .0012, pa = alpha * sstep(3 * d, 12 * d, hw * k);
+    if (pa > .01) {
+      const quad = (x0, y0, x1, y1, fill, stroke, lw) => {
+        c.beginPath(); c.moveTo(Xw(x0, y0), Yw(x0, y0)); c.lineTo(Xw(x1, y0), Yw(x1, y0)); c.lineTo(Xw(x1, y1), Yw(x1, y1)); c.lineTo(Xw(x0, y1), Yw(x0, y1)); c.closePath();
+        if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+      };
+      const u = hw / 920;   // one house unit in world units (the front view is 920 units wide)
+      c.globalAlpha = pa;
+      quad(-900 * u, -500 * u, 1250 * u, 600 * u, "#141f19", "rgba(60,58,66,.9)", Math.max(1, 30 * u * k));
+      const gl = c.createRadialGradient(Xw(0, 250 * u), Yw(0, 250 * u), 0, Xw(0, 250 * u), Yw(0, 250 * u), 420 * u * k);
+      gl.addColorStop(0, "rgba(255,180,100,.45)"); gl.addColorStop(1, "rgba(255,180,100,0)"); c.fillStyle = gl;
+      c.fillRect(Xw(0, 250 * u) - 420 * u * k, Yw(0, 250 * u) - 420 * u * k, 840 * u * k, 840 * u * k);
+      quad(340 * u, 206 * u, 530 * u, 590 * u, "rgba(70,66,58,.8)");
+      quad(-390 * u, -330 * u, 650 * u, 206 * u, "#1a1b23", "#0c0d12", Math.max(1, 6 * u * k));
+      c.strokeStyle = "rgba(60,62,74,.9)"; c.lineWidth = Math.max(1, 10 * u * k);
+      c.beginPath(); c.moveTo(Xw(-390 * u, -62 * u), Yw(-390 * u, -62 * u)); c.lineTo(Xw(650 * u, -62 * u), Yw(650 * u, -62 * u)); c.stroke();
+      for (const [tx, ty, tr] of [[-610 * u, -150 * u, 210 * u], [820 * u, -40 * u, 160 * u]]) {
+        c.fillStyle = "#080c0e"; c.beginPath(); c.arc(Xw(tx, ty), Yw(tx, ty), tr * k, 0, 6.283); c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+    // scattered farmhouses
+    c.globalCompositeOperation = "lighter";
+    const ha = alpha * sstep(.3, 1, Math.min(1, k / 3000));
+    for (const f of CO.farms) {
+      const x = Xw(f[0], f[1]), y = Yw(f[0], f[1]); if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
+      const r = (3 + Math.min(10, .0012 * k)) * f[2] * d, g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(255,220,160,${ha})`); g.addColorStop(.3, `rgba(255,180,100,${.4 * ha})`); g.addColorStop(1, "rgba(255,160,80,0)");
+      c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    c.globalCompositeOperation = "source-over";
+  }
+  function renderCity(c, w, h, Z, alpha, dt) {
+    const d = S.dpr || 1, M = Math.max(w, h), k = .5 * M * Math.pow(2, Z - 11), cx = w / 2, cy = h / 2;
+    const ang = (Math.min(Z, 17) - 17) * .06, ca = Math.cos(ang), sa = Math.sin(ang), pad = 40 * d;
+    const Xw = (x, y) => cx + (x * ca - y * sa) * k, Yw = (x, y) => cy + (x * sa + y * ca) * k;
+    const X = (x, y) => Xw(x + C.ox, y + C.oy), Y = (x, y) => Yw(x + C.ox, y + C.oy);
+    const ccx = Xw(C.ox, C.oy), ccy = Yw(C.ox, C.oy);
+    c.globalAlpha = alpha; c.fillStyle = "#04050a"; c.fillRect(0, 0, w, h);
+    c.globalAlpha = alpha * (1 - sstep(16.8, 18.4, Z) * .8);
+    const hzR = .35 * k, hzg = c.createRadialGradient(ccx, ccy, 0, ccx, ccy, hzR);
+    hzg.addColorStop(0, "rgba(120,70,30,.4)"); hzg.addColorStop(.6, "rgba(60,35,20,.18)"); hzg.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = hzg; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
+    c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+    // layered light texture: blocks, windows and street lamps, finer layers fade in as we descend
+    if (!C.pat) C.pat = c.createPattern(C.tile, "repeat");
+    for (let i = 0; i < 4; i++) {
+      const Ti = .64 / Math.pow(4, i), ppt = Ti * k / 1024;
+      const a = alpha * (i === 0 ? 1 : sstep(.35, .9, ppt)) * (1 - sstep(2.6, 5, ppt));
+      if (a < .01) continue;
+      const spi = Ti / 4;
+      const m = new DOMMatrix().translate(cx, cy).rotate(ang * 57.2958).scale(k).translate(C.ox, C.oy).rotate(C.rot * 57.2958).translate(spi / 2, spi / 2).scale(Ti / 1024);
+      C.pat.setTransform(m); c.globalAlpha = a; c.fillStyle = C.pat; c.fillRect(0, 0, w, h);
+    }
+    c.globalAlpha = 1;
+    // streets: three brightness groups so the grid isn't uniform
+    const vis = [];
+    for (const L of C.levels) {
+      const spPx = L.sp * k, a = alpha * (L.sp > .1 ? 1 : sstep(4 * d, 14 * d, spPx)); if (a < .01) continue;
+      const S4 = L.segs, grow = clamp(spPx / (140 * d), 1, 3.5); vis.length = 0;
+      for (let gi = 0; gi < 3; gi++) {
+        c.beginPath(); let any = false;
+        for (let i = 0, n = 0; i < S4.length; i += 4, n++) {
+          if (L.grp[n] !== gi) continue;
+          const x1 = X(S4[i], S4[i + 1]), y1 = Y(S4[i], S4[i + 1]), x2 = X(S4[i + 2], S4[i + 3]), y2 = Y(S4[i + 2], S4[i + 3]);
+          if ((x1 < -pad && x2 < -pad) || (x1 > w + pad && x2 > w + pad) || (y1 < -pad && y2 < -pad) || (y1 > h + pad && y2 > h + pad)) continue;
+          c.moveTo(x1, y1); c.lineTo(x2, y2); any = true; if (gi) vis.push(x1, y1, x2, y2);
+        }
+        if (!any) continue;
+        const b = [.35, .65, 1][gi];
+        c.strokeStyle = `rgba(255,150,60,${.07 * a * b})`; c.lineWidth = L.lw * 6 * d * grow; c.stroke();
+        c.strokeStyle = `rgba(255,192,118,${.42 * a * b})`; c.lineWidth = L.lw * d * grow * (gi === 2 ? 1.3 : 1); c.stroke();
+      }
+      if (spPx > 110 * d) {
+        const la = a * sstep(110 * d, 240 * d, spPx), r = 1.4 * d * grow;
+        c.fillStyle = `rgba(255,228,175,${la})`;
+        for (let i = 0; i < vis.length; i += 4) for (let u = 1 / 12; u < 1; u += 1 / 6) c.fillRect(lerp(vis[i], vis[i + 2], u) - r, lerp(vis[i + 1], vis[i + 3], u) - r, r * 2, r * 2);
+      }
+    }
+    // motorways
+    const mg = clamp(k / (2000 * d), 1, 6);
+    for (const pts of C.motor) {
+      c.beginPath();
+      for (let i = 0; i < pts.length; i += 2) { const x = X(pts[i], pts[i + 1]), y = Y(pts[i], pts[i + 1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.strokeStyle = `rgba(255,170,80,${.16 * alpha})`; c.lineWidth = 12 * d * mg; c.stroke();
+      c.strokeStyle = `rgba(255,214,150,${.9 * alpha})`; c.lineWidth = 2.4 * d * mg; c.stroke();
+    }
+    // traffic
+    for (const car of C.cars) {
+      let x, y;
+      if (car.m !== undefined) {
+        const pts = C.motor[car.m], n = pts.length / 2 - 1;
+        car.u = (car.u + car.v * dt + 1) % 1; const f = car.u * n, i = Math.floor(f) * 2, t = f % 1;
+        x = lerp(pts[i], pts[i + 2], t); y = lerp(pts[i + 1], pts[i + 3], t);
+      } else {
+        const S4 = C.levels[car.lv].segs; car.u += car.v * dt;
+        if (car.u < 0 || car.u > 1) { car.seg = Math.floor(Math.random() * S4.length / 4) * 4; car.u = car.v > 0 ? 0 : 1; }
+        x = lerp(S4[car.seg], S4[car.seg + 2], car.u); y = lerp(S4[car.seg + 1], S4[car.seg + 3], car.u);
+      }
+      const px = X(x, y), py = Y(x, y); if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
+      const r = 1.3 * d * clamp(k / (3000 * d), 1, 4);
+      c.fillStyle = car.v > 0 ? `rgba(255,250,235,${alpha})` : `rgba(255,70,50,${alpha})`;
+      c.fillRect(px - r, py - r, r * 2, r * 2);
+    }
+    // the town fades out into dark countryside
+    c.globalCompositeOperation = "source-over";
+    const cg = c.createRadialGradient(ccx, ccy, .15 * k, ccx, ccy, .31 * k);
+    cg.addColorStop(0, "rgba(4,6,9,0)"); cg.addColorStop(1, `rgba(4,6,9,${alpha})`);
+    c.fillStyle = cg; c.fillRect(0, 0, w, h);
+    renderCountry(c, w, h, k, alpha, dt, Xw, Yw, d, Z);
+    c.globalCompositeOperation = "lighter";
+    // home
+    const hr = Math.max(5 * d, .0005 * k) * (1 - sstep(18 * d, 60 * d, .0012 * k) * .6), g = c.createRadialGradient(cx, cy, 0, cx, cy, hr * 3);
+    g.addColorStop(0, `rgba(255,236,190,${alpha})`); g.addColorStop(.25, `rgba(255,190,110,${.6 * alpha})`); g.addColorStop(1, "rgba(255,150,70,0)");
+    c.fillStyle = g; c.fillRect(cx - hr * 3, cy - hr * 3, hr * 6, hr * 6);
+    c.globalCompositeOperation = "source-over";
+  }
+
+  /* ---------------- the house, the room, the monitor ---------------- */
+  const H = { built: false };
+  const CAT = `<svg viewBox="0 0 46 56" width="100%" height="100%"><path fill="#0b0806" d="M10 56c-4-10-3-22 3-30-3-3-4-8-3-13l-1-9 6 6c3-1 7-1 10 0l6-6-1 9c1 5 0 10-3 13 6 8 7 20 3 30z"/><path fill="none" stroke="#0b0806" stroke-width="4" stroke-linecap="round" d="M34 52c8 0 11-6 9-12"/></svg>`;
+  function buildHouse() {
+    const vw = snapW, vh = innerHeight, asp = vw / vh;
+    // the browser window on the CRT, shaped like the viewer's own screen
+    const SW = 440, SH = 330, TB = 22, CH = 33;
+    const cw = Math.min(SW - 30, (SH - TB - 18 - CH - 6) * asp), ch = cw / asp;
+    const winW = cw + 6, winH = ch + CH + 6;
+    const winL = Math.round(clamp((SW - winW) / 2 + (winW < 300 ? 40 : 0), 6, SW - winW - 6));
+    const winT = Math.round((SH - TB - winH) / 2);
+    const ccx = winL + 1 + 3 + cw / 2, ccy = winT + 1 + 3 + CH + ch / 2;
+    const padT = 40, padX = 56, padB = 72, bodyW = SW + padX * 2, bodyH = SH + padT + padB;
+    const RW = 6400, RH = 4600, ox = RW / 2, oy = 2300;
+    const mx = ox - ccx - padX, my = oy - ccy - padT, mcx = mx + bodyW / 2, deskTop = my + bodyH + 56;
+    const room = `
+      <div id="room" class="h" style="left:${-ox}px;top:${-oy}px;width:${RW}px;height:${RH}px">
+        <div class="h rwall" style="left:0;top:0;width:${RW}px;height:${deskTop + 420}px;background:radial-gradient(ellipse ${900}px ${700}px at ${mcx - 420}px ${my + 120}px, #7a5c3a 0%, #4a3826 40%, #261d14 75%, #17120d 100%)"></div>
+        <div class="h rfloor" style="left:0;top:${deskTop + 420}px;width:${RW}px;height:${RH - deskTop - 420}px"></div>
+        <div class="h poster" style="left:${mcx - 860}px;top:${my - 120}px;width:220px;height:290px"></div>
+        <div class="h shelf" style="left:${mcx + 560}px;top:${my - 60}px;width:360px;height:22px"></div>
+        <div class="h books" style="left:${mcx + 580}px;top:${my - 190}px;width:320px;height:130px"></div>
+        <div class="h shelf" style="left:${mcx + 560}px;top:${my + 140}px;width:360px;height:22px"></div>
+        <div class="h books b2" style="left:${mcx + 600}px;top:${my + 10}px;width:260px;height:130px"></div>
+        <div class="h mglow" style="left:${mcx - 700}px;top:${my - 400}px;width:1400px;height:1300px"></div>
+        <div class="h desk" style="left:${mcx - 1300}px;top:${deskTop}px;width:2600px;height:60px"></div>
+        <div class="h deskfront" style="left:${mcx - 1260}px;top:${deskTop + 60}px;width:2520px;height:360px"></div>
+        <div class="h dlamp" style="left:${mcx - 720}px;top:${deskTop - 300}px;width:200px;height:300px"><i></i><b></b></div>
+        <div class="h lampglow" style="left:${mcx - 1050}px;top:${deskTop - 520}px;width:800px;height:800px"></div>
+        <div class="h stand" style="left:${mcx - bodyW * .22}px;top:${my + bodyH - 8}px;width:${bodyW * .44}px;height:64px"></div>
+        <div class="h monitor" style="left:${mx}px;top:${my}px;width:${bodyW}px;height:${bodyH}px">
+          <div class="h screen" style="left:${padX}px;top:${padT}px;width:${SW}px;height:${SH}px">
+            <div class="h ico95" style="left:10px;top:10px"><i></i>Computer</div>
+            <div class="h ico95" style="left:10px;top:58px"><i class="bin"></i>Bin</div>
+            <div class="h ico95" style="left:10px;top:106px"><i class="doc"></i>Paperclips.doc</div>
+            <div class="h bwin" style="left:${winL}px;top:${winT}px;width:${winW}px;height:${winH}px">
+              <div class="btitle"><span>The Daily Bulletin Online</span><em>_ &#9633; &times;</em></div>
+              <div class="bmenu">File Edit View Go Help</div>
+              <div class="baddr"><span>http://www.dailybulletin.co.uk/</span></div>
+              <div class="h bcontent" style="left:3px;top:${CH + 3}px;width:${cw}px;height:${ch}px"></div>
+            </div>
+            <div class="h taskbar" style="left:0;top:${SH - TB}px;width:${SW}px;height:${TB}px"><span class="start">Start</span><span class="task">Daily Bulletin</span><span class="clock">09:41</span></div>
+            <div class="h scan"></div><div class="h glass"></div>
+          </div>
+          <div class="badge">BULLETIN 486</div><div class="led"></div>
+        </div>
+        <div class="h keyboard" style="left:${mcx - bodyW * .46}px;top:${deskTop + 8}px;width:${bodyW * .92}px;height:40px"></div>
+        <div class="h mouse" style="left:${mcx + bodyW * .56}px;top:${deskTop + 10}px;width:50px;height:34px"></div>
+        <div class="h mug" style="left:${mcx - bodyW * .82}px;top:${deskTop - 84}px;width:74px;height:92px"></div>
+        <div class="h chair" style="left:${mcx + 470}px;top:${deskTop - 150}px;width:300px;height:620px"><i></i><b></b><u></u></div>
+      </div>`;
+    const apL = -66, apT = -95, apW = 250, apH = 190;
+    H.houseEl = $("#house");
+    H.houseEl.innerHTML = `
+      <div class="h ground" style="left:-6000px;top:206px;width:12000px;height:700px"></div>
+      <div class="h path" style="left:340px;top:208px;width:190px;height:380px"></div>
+      <div class="h spill" style="left:-130px;top:212px;width:380px;height:190px"></div>
+      <div class="h tree" style="left:-820px;top:-600px;width:420px;height:820px"><i></i><b></b></div>
+      <div class="h tree t2" style="left:660px;top:-420px;width:320px;height:640px"><i></i><b></b></div>
+      <div class="h chimney" style="left:410px;top:-820px;width:76px;height:190px"></div>
+      <div class="h roof" style="left:-390px;top:-770px;width:1040px;height:310px"></div>
+      <div class="h wall" style="left:-330px;top:-470px;width:920px;height:680px"></div>
+      <div class="h wallglow" style="left:-280px;top:-260px;width:520px;height:560px"></div>
+      <div class="h uwin" style="left:-250px;top:-395px;width:130px;height:150px"></div>
+      <div class="h uwin warm" style="left:250px;top:-395px;width:130px;height:150px"></div>
+      <div class="h door" style="left:380px;top:22px;width:104px;height:188px"><b>41</b></div>
+      <div class="h doorlamp" style="left:500px;top:-4px;width:14px;height:16px"></div>
+      <div class="h aperture" style="left:${apL}px;top:${apT}px;width:${apW}px;height:${apH}px">
+        <div class="h origin" style="left:${-apL}px;top:${-apT}px">${room}</div>
+        <div class="h glassfx" style="left:0;top:0;width:100%;height:100%"></div>
+      </div>
+      <div class="h cat" style="left:122px;top:44px;width:44px;height:54px">${CAT}</div>
+      <div class="h wframe" style="left:${apL}px;top:${apT}px;width:${apW}px;height:${apH}px"></div>
+      <div class="h mullion" style="left:${apL + 120}px;top:${apT}px;width:10px;height:${apH}px"></div>
+      <div class="h sill" style="left:${apL - 18}px;top:${apT + apH}px;width:${apW + 36}px;height:14px"></div>
+      <div class="h gwall" style="left:-760px;top:178px;width:1110px;height:36px"></div>
+      <div class="h gwall" style="left:520px;top:178px;width:620px;height:36px"></div>
+      <div class="h bush" style="left:-560px;top:150px;width:160px;height:70px"></div>
+      <div class="h bush" style="left:620px;top:156px;width:120px;height:60px"></div>`;
+    H.ground = H.houseEl.querySelector(".ground");
+    H.house = H.houseEl; H.origin = H.houseEl.querySelector(".origin"); H.glassfx = H.houseEl.querySelector(".glassfx");
+    H.scan = H.houseEl.querySelector(".scan"); H.glass = H.houseEl.querySelector(".screen .glass");
+    const bc = H.houseEl.querySelector(".bcontent");
+    const mon = monSnap;
+    if (mon) { mon.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;display:block"; bc.appendChild(mon); }
+    else bc.innerHTML = '<div class="fake"></div>';
+    zoomer.style.left = vw / 2 + "px"; zoomer.style.top = vh / 2 + "px";
+    // zoom bookkeeping (log2 units). House scale at Z=17, window pass, final landing.
+    J.s17 = .0012 * .5 * Math.max(innerWidth, innerHeight) * 64 / 920;   // same scale as the map below
+    const target = vw / cw;
+    J.q0 = .06; J.qE = .132;
+    J.ZE = 17 + Math.log2(target / (J.qE * J.s17));
+    J.zw0 = 17 + Math.log2((.75 * vw / apW) / J.s17);
+    J.zw1 = Math.min(J.zw0 + 1.6, J.ZE - .9);
+    J.zw0 = Math.min(J.zw0, J.zw1 - .6);
+    H.built = true;
+  }
+  function updateHouse(Z) {
+    const vw = innerWidth, vh = innerHeight, P = Math.max(vw, vh);
+    const e = sstep(17.2, 19, Z), th = e * 84;
+    const s = J.s17 * Math.pow(2, Z - 17);
+    zoomer.style.display = "block"; zoomer.style.opacity = sstep(17.9, 18.7, Z);
+    H.house.style.transform = `scale(${s})`;
+    H.ground.style.opacity = sstep(18.3, 19, Z);
+    const q = J.q0 * Math.pow(J.qE / J.q0, sstep(J.zw0, J.zw1, Z));
+    H.origin.style.transform = `scale(${q})`;
+    H.glassfx.style.opacity = 1 - sstep(J.zw0, J.zw0 + 1.1, Z);
+    const fin = 1 - sstep(J.ZE - 1.3, J.ZE - .1, Z);
+    H.scan.style.opacity = fin; H.glass.style.opacity = fin;
+    // horizon sits where the tilted ground plane vanishes
+    const hz = clamp(50 - P / Math.tan(84 * Math.PI / 180) / vh * 100, 20, 46);
+    sky.style.display = "block"; sky.style.setProperty("--hz", hz + "%");
+    sky.style.opacity = sstep(17.6, 18.8, Z) * (1 - sstep(J.zw0 + .3, J.zw0 + 1.3, Z));
+    sky.style.transform = `scale(${1 + Math.max(0, Z - 18.5) * .04})`;
+    emc.style.transformOrigin = "50% 50%";
+    emc.style.transform = `perspective(${P}px) rotateX(${th}deg) scale(${1 + e * 3})`;
+    emc.style.opacity = 1 - sstep(J.zw0 - .4, J.zw0 + .3, Z);
+  }
+  function land() {
+    J.landed = true; loops++;
+    setTimeout(() => {
+      resetAll(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        zoomer.style.transition = "opacity 1.2s ease"; zoomer.style.opacity = 0;
+        setTimeout(() => {
+          zoomer.style.display = "none"; zoomer.style.transition = ""; teardownRoom();
+
+        }, 1300);
+      }));
+    }, 350);
+  }
+  function teardownRoom() { const h = $("#house"); if (h) h.innerHTML = ""; H.built = false; snapCanvas = null; monSnap = null; }
+
+  /* ---------------- tap to make a star ---------------- */
+  const G = { list: [], ctx: null, lastTap: -99 };
+  function tapBell(yf) {
+    const c = A.ctx; if (!c) return; const t = c.currentTime;
+    const scale = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    const f = scale[Math.round(clamp(1 - yf) * (scale.length - 1))];
+    const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+    o.frequency.value = f; o2.frequency.value = f * 3.01;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.07, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 3);
+    const g2 = c.createGain(); g2.gain.value = .25; o.connect(g); o2.connect(g2).connect(g);
+    g.connect(A.bellBus || A.master); o.start(t); o2.start(t); o.stop(t + 3.1); o2.stop(t + 3.1);
+  }
+  window.addEventListener("pointerdown", e => {
+    if (!running || e.target === muteBtn) return;
+    const t = (performance.now() - T0) / 1000; if (t < 17) return;
+    const hue = pick([200, 220, 260, 300, 40]);
+    G.list.push({ x: e.clientX, y: e.clientY, age: 0, hue, sp: Array.from({ length: 12 }, () => ({ a: rand(0, 6.28), v: rand(30, 120) })) });
+    G.lastTap = t; tapBell(e.clientY / innerHeight);
+  });
+  function renderTaps(dt) {
+    const c = G.ctx, d = Math.min(window.devicePixelRatio || 1, 2);
+    if (tapc.width !== Math.floor(innerWidth * d)) { tapc.width = Math.floor(innerWidth * d); tapc.height = Math.floor(innerHeight * d); }
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tapc.width, tapc.height);
+    if (!G.list.length) return;
+    c.setTransform(d, 0, 0, d, 0, 0); c.globalCompositeOperation = "lighter";
+    for (let i = G.list.length - 1; i >= 0; i--) {
+      const g = G.list[i]; g.age += dt; const life = 4, k = g.age / life; if (k >= 1) { G.list.splice(i, 1); continue; }
+      const flare = k < .08 ? k / .08 : Math.max(.12, 1 - (k - .08) * 1.6), a = 1 - k, R = 34 * flare;
+      const col = `hsla(${g.hue},90%,82%,`;
+      let gr = c.createRadialGradient(g.x, g.y, 0, g.x, g.y, R * 1.6); gr.addColorStop(0, col + a + ")"); gr.addColorStop(.25, col + a * .35 + ")"); gr.addColorStop(1, col + "0)");
+      c.fillStyle = gr; c.fillRect(g.x - R * 1.6, g.y - R * 1.6, R * 3.2, R * 3.2);
+      c.fillStyle = col + a * .9 + ")";
+      c.fillRect(g.x - R * 2.4, g.y - .7, R * 4.8, 1.4); c.fillRect(g.x - .7, g.y - R * 2.4, 1.4, R * 4.8);
+      for (const p of g.sp) { const r = p.v * Math.sqrt(g.age); c.fillRect(g.x + Math.cos(p.a) * r - 1, g.y + Math.sin(p.a) * r - 1, 2, 2); }
+      c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.arc(g.x, g.y, 1.6 + flare * 2, 0, 6.283); c.fill();
+    }
+    c.globalCompositeOperation = "source-over";
+  }
+
+  /* ---------------- keep the screen awake ---------------- */
+  const WAKE = { lock: null };
+  function keepAwake() {
+    try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => WAKE.lock = l).catch(() => {}); } catch (e) {}
+    try { nosleep.play().catch(() => {}); } catch (e) {}
+  }
+  function releaseAwake() {
+    try { if (WAKE.lock) WAKE.lock.release(); } catch (e) {} WAKE.lock = null;
+    try { nosleep.pause(); } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => { if (running && document.visibilityState === "visible") keepAwake(); });
+
+  /* ---------------- embers ---------------- */
+  const E = { ctx: emc.getContext("2d"), list: [] };
+  G.ctx = tapc.getContext("2d");
+  function updateEmbers(dt, rate) {
+    const c = E.ctx, w = emc.width, h = emc.height, d = S.dpr || 1;
+    const n = rate * dt; for (let i = 0; i < n; i++) E.list.push({ x: rand(0, w), y: rand(h * .05, h), vx: rand(-30, 30) * d, vy: rand(-170, -50) * d, life: rand(1, 2.6), age: 0, r: rand(1, 3.2) * d, ph: rand(0, 6) });
+    c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, w, h); c.globalCompositeOperation = "lighter";
+    for (let i = E.list.length - 1; i >= 0; i--) {
+      const p = E.list[i]; p.age += dt; if (p.age > p.life) { E.list.splice(i, 1); continue; }
+      p.vy -= 40 * d * dt; p.vx += Math.sin(p.age * 6 + p.ph) * 60 * d * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      const k = p.age / p.life, a = (1 - k) * (.6 + .4 * Math.sin(p.age * 30 + p.ph));
+      c.fillStyle = `hsla(${40 - k * 35},100%,${65 - k * 20}%,${a})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fill();
+      c.fillStyle = `hsla(${30 - k * 30},100%,50%,${a * .15})`; c.beginPath(); c.arc(p.x, p.y, p.r * 4, 0, 6.283); c.fill();
+    }
+  }
+
+  /* ---------------- error dialogs ---------------- */
+  const D = { list: [], falling: false, nextIdx: 0 };
+  const msgs = [
+    ["err", "Warning", "The button has been pressed.", ["OK"]],
+    ["err", "news.exe", "news.exe has performed an illegal operation and will be shut down.", ["Close", "Details >>"]],
+    ["warn", "Page Integrity", "Page integrity at 61% and falling.", ["OK"]],
+    ["info", "Notice", "Please remain calm.", ["OK"]],
+    ["err", "System Error", "REALITY.DLL could not be found.", ["Retry", "Ignore"]],
+    ["err", "Error 0x0000DEAD", "Structural grey failure.", ["OK"]],
+    ["warn", "Confirm", "Are you sure you wanted to press the button?", ["Yes", "Too late"]],
+    ["info", "Drivers", "Gravity driver updated successfully.", ["Great"]],
+    ["warn", "Page Integrity", "Page integrity at 23%.", ["OK"]],
+    ["err", "Council Notice", "The paperclip guidelines are at risk.", ["Save them"]],
+    ["warn", "Advice", "Okay, maybe panic a little.", ["OK"]],
+    ["info", "Webmaster", "Contacting the Webmaster... no answer.", ["OK"]],
+    ["err", "Thermal", "Page temperature: 640°C", ["Cool it"]],
+    ["warn", "Page Integrity", "Page integrity at 4%.", ["OK"]],
+    ["err", "Observation", "It is melting.", ["I can see that"]],
+    ["info", "Goodbye", "Goodbye.", ["OK"]]
+  ];
+  const dlgTimes = msgs.map((_, i) => .15 + i * .175);
+  function spawnDialog(m, centred) {
+    const [ico, title, text, btns] = m;
+    const el = document.createElement("div"); el.className = "win";
+    el.innerHTML = `<div class="tb"><span>${title}</span><span class="x">×</span></div><div class="wb"><div class="ico ${ico}">${ico === "err" ? "×" : ico === "info" ? "i" : ""}</div><div>${text}</div></div><div class="btns">${btns.map(b => `<button>${b}</button>`).join("")}</div>`;
+    dlgLayer.appendChild(el);
+    const W = innerWidth, H = innerHeight, ew = Math.min(290, W * .8);
+    const x = centred ? (W - ew) / 2 : rand(8, Math.max(10, W - ew - 8)), y = centred ? H * .38 : rand(H * .05, H * .7);
+    el.style.left = x + "px"; el.style.top = y + "px";
+    el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { if (!D.falling) spawnDialog(["warn", "Note", "Clicking that will not help.", ["Understood"]]); }));
+    D.list.push({ el, dx: 0, dy: 0, vx: 0, vy: 0, r: 0, vr: 0, delay: 0, on: false });
+  }
+  function updateDialogs(t, dt) {
+    while (D.nextIdx < msgs.length && t >= dlgTimes[D.nextIdx]) { spawnDialog(msgs[D.nextIdx], D.nextIdx === msgs.length - 1); D.nextIdx++; }
+    if (!D.falling && t > 3.35) {
+      D.falling = true;
+      D.list.forEach(d => { d.delay = t + rand(0, .7); d.vx = rand(-80, 80); d.vy = rand(-180, 20); d.vr = rand(-200, 200); });
+    }
+    if (!D.falling) return;
+    for (let i = D.list.length - 1; i >= 0; i--) {
+      const d = D.list[i]; if (t < d.delay) continue;
+      if (!d.on) { d.on = true; d.el.style.pointerEvents = "none"; }
+      d.vy += 2400 * dt; d.dx += d.vx * dt; d.dy += d.vy * dt; d.r += d.vr * dt;
+      d.el.style.transform = `translate(${d.dx}px,${d.dy}px) rotate(${d.r}deg)`;
+      if (d.dy > innerHeight + 500) { d.el.remove(); D.list.splice(i, 1); }
+    }
+  }
+
+  /* ---------------- story ---------------- */
+  const lines = [
+    { at: 19.6, out: 23.4, html: "Well.", cls: "big" },
+    { at: 24.2, out: 28.2, html: "We did ask nicely." },
+    { at: 29.0, out: 35.5, html: "Turns out the internet was only ever a thin grey film stretched over all of this.", cls: "long" },
+    { at: 36.4, out: 40.5, html: "Take a moment." }
+  ];
+  function buildStory() {
+    story.innerHTML = ""; lines.forEach(l => { l.el = document.createElement("div"); l.el.className = "line " + (l.cls || ""); l.el.innerHTML = l.html; l.state = 0; story.appendChild(l.el); });
+  }
+  function updateStory(t) {
+    for (const l of lines) {
+      if (l.state === 0 && t >= l.at) { l.el.classList.add("on"); l.state = 1; }
+      if (l.state === 1 && t >= l.out) { l.el.classList.add("off"); l.state = 2; }
+    }
+    corner.classList.toggle("on", t > 33 && t < 41);
+  }
+
+  /* ---------------- DOM fallback ---------------- */
+  let fbParts = [];
+  function prepFallback() {
+    fbParts = [...page.querySelectorAll(".masthead, .navbar, .ticker, .panel, .uc, footer")].map(el => ({ el, k: rand(.4, 1.6), sk: rand(-8, 8), drop: rand(0, 1), dx: 0, dy: 0, vx: 0, vy: 0, r: 0, vr: 0, on: false }));
+    fbParts.forEach(p => p.el.style.transformOrigin = "50% 0");
+  }
+  function updateFallback(t, dt, melt, burn, pulse) {
+    redwash.style.opacity = (pulse * .5).toFixed(3);
+    page.style.filter = `sepia(${melt}) saturate(${1 + melt * 3}) hue-rotate(${-25 * melt}deg)`;
+    const wrap = page.querySelector(".wrap");
+    if (burn > 0) { const a = 1 - burn; page.style.background = `rgba(189,189,189,${a})`; wrap.style.background = `rgba(212,208,200,${a})`; wrap.style.borderColor = `rgba(255,255,255,${a}) rgba(110,110,110,${a}) rgba(110,110,110,${a}) rgba(255,255,255,${a})`; }
+    for (const p of fbParts) {
+      if (!p.on && burn > p.drop * .8 + .05) { p.on = true; p.vx = rand(-60, 60); p.vy = rand(-120, 0); p.vr = rand(-60, 60); }
+      if (p.on) { p.vy += 1600 * dt; p.dx += p.vx * dt; p.dy += p.vy * dt; p.r += p.vr * dt; }
+      const m = melt * melt * p.k;
+      p.el.style.transform = `translate(${p.dx}px,${p.dy + m * 160}px) rotate(${p.r}deg) skewY(${melt * p.sk}deg) scaleY(${1 + m * .5})`;
+      p.el.style.opacity = p.on ? clamp(1 - p.dy / (innerHeight * .9)) : 1;
+    }
+  }
+
+  /* ---------------- main sequence ---------------- */
+  let shakeX = 0, shakeY = 0;
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    const t = (now - T0) / 1000;
+
+    const alarmAmt = t < 3.2 ? 1 : clamp(1 - (t - 3.2) / 1.2);
+    const pulse = alarmAmt * (.5 + .5 * Math.sin(t * Math.PI * 2 * 2.2));
+    const melt = ease(clamp((t - 3.0) / 8.5));
+    const burn = Math.pow(clamp((t - 8.2) / 6.3), 1.25);
+    const fall = ease(clamp((t - 12.8) / 3.2));
+
+    updateDialogs(t, dt);
+
+    const sh = reduce ? 0 : alarmAmt * 9 + (t > 3 && t < 13 ? 3.5 * melt * (1 - burn) : 0);
+    shakeX = rand(-sh, sh); shakeY = rand(-sh, sh);
+
+    if (mode === "gl" && glc.style.display === "block") {
+      glc.style.transform = `translate(${shakeX}px,${shakeY + fall * 140}px) perspective(900px) translateZ(${-fall * 1200}px) rotateX(${fall * 42}deg)`;
+      glc.style.opacity = (1 - fall * fall).toFixed(3);
+      drawGL(t, melt, burn, pulse);
+      if (t > 16.2) { glc.style.display = "none"; }
+    } else if (mode === "dom") {
+      page.style.transform = `translate(${shakeX}px,${shakeY}px)`;
+      updateFallback(t, dt, melt, burn, pulse);
+      if (t > 16.2 && page.style.visibility !== "hidden") { page.style.visibility = "hidden"; redwash.style.opacity = 0; }
+    }
+
+    if (t > 28 && P.row < P.H) genPlanetRows(6);
+    if (!monSnap && !monBusy && t > 21 && t < 36) captureTop();
+    if (!J.on && t >= 37.5) startJourney(t);
+    const Z = J.on ? zAt(t) : -1;
+
+    const rate = t > 8.2 && t < 15.5 ? 260 * (.3 + burn) : 0;
+    const zOff = J.on && J.zw0 ? J.zw0 + .35 : 99;
+    if (Z > 8.3 && Z < zOff) renderDescent(Z, dt);
+    else if (Z >= zOff) { if (emc.style.display !== "none") emc.style.display = "none"; }
+    else if (rate || E.list.length) updateEmbers(dt, rate);
+
+    P.active = J.on && Z < 9.9;
+    if (P.active) { P.R = .62 * Math.max(innerWidth, innerHeight) * Math.pow(2, Z - 8.3); P.rot += dt * .01; renderPlanetSprite(); }
+
+    // space speed schedule
+    let sp;
+    if (t < 15) sp = .012 + burn * .02;
+    else if (t < 16.6) sp = lerp(.032, 1.8, ease((t - 15) / 1.6));
+    else if (t < 17.6) sp = 1.8;
+    else if (t < 20.6) sp = lerp(1.8, .03, easeOut((t - 17.6) / 3));
+    else sp = lerp(.03, .06, sstep(37.5, 45, t));
+    S.speed = reduce ? Math.min(sp, .3) : sp;
+    if (!J.on || Z < 9.9) { renderSpace(dt); S.blank = false; }
+    else if (!S.blank) { S.ctx.fillStyle = "#05070c"; S.ctx.globalAlpha = 1; S.ctx.globalCompositeOperation = "source-over"; S.ctx.fillRect(0, 0, S.w, S.h); S.blank = true; }
+    if (J.on && Z > 16.8) updateHouse(Z);
+    if (J.on && !J.landed && t >= J.landT) land();
+    renderTaps(dt);
+    hint.classList.toggle("on", t > 21 && (!J.on || t < J.landT - 4) && t - G.lastTap > 14);
+
+    if (t > 15 && t < 15.1 && !loop.flashed) { loop.flashed = true; flash.style.transition = "none"; flash.style.opacity = .35; requestAnimationFrame(() => { flash.style.transition = "opacity 1.2s"; flash.style.opacity = 0; }); }
+
+    updateStory(t);
+    if (A.ctx && t > A.nextBell && t < (J.bellStop || 1e9)) { bell(); A.nextBell = t + rand(2.5, 6); }
+
+    requestAnimationFrame(loop);
+  }
+
+  function redFlash() {
+    flash.style.transition = "none"; flash.style.background = "#f00"; flash.style.opacity = .55;
+    requestAnimationFrame(() => requestAnimationFrame(() => { flash.style.transition = "opacity .35s"; flash.style.opacity = 0; setTimeout(() => flash.style.background = "#fff", 400); }));
+  }
+
+  function begin() {
+    document.documentElement.style.overflow = "hidden";
+    initSpace();
+    spc.style.display = "block"; emc.style.display = "block";
+    muteBtn.style.display = "block";
+    buildStory();
+    D.list = []; D.falling = false; D.nextIdx = 0; E.list = []; loop.flashed = false;
+    redFlash();
+    if (A.ctx) {
+      const t = A.ctx.currentTime;
+      sfxKlaxon(t, 3.2); sfxRumble(t + 2.8, 9.8); sfxSizzle(t + 8, 7.2); sfxWhoosh(t + 14.6, 4.6); sfxPad(t + 16.5);
+      A.nextBell = 22;
+    }
+    J.on = false; J.bellStop = 0; P.active = false; monSnap = null; G.list = []; G.lastTap = -99;
+    tapc.style.display = "block";
+    T0 = last = performance.now(); running = true;
+    requestAnimationFrame(loop);
+  }
+
+  btn.addEventListener("click", async () => {
+    if (started) return; started = true;
+    savedScroll = window.scrollY; snapW = document.documentElement.clientWidth;
+    initAudio(); sfxClick(); keepAwake();
+    btn.classList.add("pressed");
+    sub.textContent = "Oh no.";
+    const tClick = performance.now();
+    await frames(2);
+    let snap = null;
+    try {
+      if (window.html2canvas) {
+        snap = await html2canvas(document.body, {
+          backgroundColor: "#bdbdbd", logging: false, useCORS: false,
+          scale: Math.min(window.devicePixelRatio || 1, 2),
+          x: window.scrollX, y: window.scrollY,
+          width: document.documentElement.clientWidth, height: innerHeight,
+          windowWidth: document.documentElement.clientWidth, windowHeight: innerHeight,
+          ignoreElements: snapIgnore
+        });
+      }
+    } catch (e) { console.warn("Snapshot failed, using fallback:", e); snap = null; }
+    const elapsed = performance.now() - tClick;
+    if (elapsed < 900) await wait(900 - elapsed);   // the dramatic pause
+
+    snapCanvas = snap;
+    if (snap && initGL(snap)) {
+      mode = "gl";
+      glc.style.width = innerWidth + "px"; glc.style.height = innerHeight + "px";
+      glc.style.display = "block"; glc.style.opacity = 1; glc.style.transform = "none";
+      page.style.visibility = "hidden";
+    } else {
+      mode = "dom"; prepFallback();
+    }
+    begin();
+  });
+
+  /* ---------------- reset ---------------- */
+  function resetAll(keepZoomer) {
+    running = false;
+    const ctx = A.ctx; A.ctx = null; A.bellBus = null; A.padOut = null; if (ctx) setTimeout(() => ctx.close().catch(() => {}), 3000);
+    glc.style.display = "none"; glc.style.transform = "none"; spc.style.display = "none"; emc.style.display = "none";
+    E.list = []; E.ctx.clearRect(0, 0, emc.width, emc.height);
+    dlgLayer.innerHTML = ""; D.list = [];
+    story.innerHTML = ""; corner.classList.remove("on"); muteBtn.style.display = "none";
+    if (!keepZoomer) { zoomer.style.display = "none"; teardownRoom(); }
+    sky.style.display = "none"; emc.style.transform = ""; emc.style.opacity = "";
+    tapc.style.display = "none"; G.list = []; hint.classList.remove("on"); J.on = false;
+    releaseAwake();
+    redwash.style.opacity = 0;
+    page.style.cssText = "";
+    const wrap = page.querySelector(".wrap"); wrap.style.cssText = "";
+    fbParts.forEach(p => p.el.style.cssText = ""); fbParts = [];
+    document.documentElement.style.overflow = "";
+    btn.classList.remove("pressed");
+    hoverCount = 0;
+    sub.textContent = loops > 0 ? AGAIN : teases[0];
+    window.scrollTo(0, 0);
+    started = false;
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# The finished page is committed, so Netlify has nothing to build.
+[build]
+  publish = "site"
+  command = ""
