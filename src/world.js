@@ -228,20 +228,22 @@
   const burnAt = (x, y) => { const f = W.fire.u, d = Math.hypot(x - f.uBtn.value.x, y - f.uBtn.value.y), s = ease(clamp(d / .55)), n = c => noiseAt(x * .21 + .13, y * .21 + .13, c) - .5; return FT.ignite + 6.6 * Math.pow(d, .62) + (n(0) * 2.6 + n(1) * 1.2 + n(2) * .34) * s; };
 
   function taskFire() {
-    const u = { tNoise: U.noise, uT: { value: 0 }, uDmax: { value: 3 }, uAsp: { value: 1.6 }, uBtn: { value: new THREE.Vector2() }, tPage: { value: null }, uSx: { value: 1 }, uMelt: { value: 0 }, uAlarm: { value: 0 } };
+    const u = { tNoise: U.noise, uT: { value: 0 }, uDmax: { value: 3 }, uAsp: { value: 1.6 }, uBtn: { value: new THREE.Vector2() }, uD: { value: 2.14 }, tPage: { value: null }, uSx: { value: 1 }, uMelt: { value: 0 }, uAlarm: { value: 0 } };
     const F = W.fire = { u, scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(50, 1, .01, 60) };
     const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 150, 110), new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, transparent: true, depthWrite: false, depthTest: false, extensions: { derivatives: true },
-      vertexShader: `${BURN_GLSL} varying vec2 vP,vU; varying vec3 vW;
+      vertexShader: `${BURN_GLSL} uniform float uD; varying vec2 vP,vU; varying vec3 vW;
         void main(){ vU=uv; vec2 p=position.xy*vec2(uAsp,1.); vP=p; float q=uT-burnAt(p);
           float soft=smoothstep(3.6,9.5,uT), c=smoothstep(-2.3,.1,q); vec3 w=vec3(p,0.);
           vec2 away=normalize(p-uBtn+1e-4);
           w.z+=soft*(sin(p.x*2.6+uT*1.1+p.y*1.7)*.035+sin(p.y*4.1-uT*1.7+p.x)*.020)+c*c*(.20+.07*sin(p.x*9.+p.y*7.+uT*2.));   // buckles, then curls up off the flame
-          w.xy+=away*c*c*c*.07; w.y-=soft*soft*.05*(1.-p.y)*.5; vW=w; gl_Position=projectionMatrix*modelViewMatrix*vec4(w,1.); }`,
+          w.xy+=away*c*c*c*.012; w.xy*=1.-w.z/uD; vW=w;   // paper lifts straight towards the reader, so nothing slides on screen
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(w,1.); }`,
       fragmentShader: `${BURN_GLSL} varying vec2 vP,vU; varying vec3 vW; uniform sampler2D tPage; uniform float uMelt,uAlarm,uSx;
         void main(){
           vec3 fn=texture2D(tNoise,vP*1.9).rgb, ff=texture2D(tNoise,vP*5.3+.4).rgb; float q=uT-burnAt(vP)+(ff.b-.5)*.10; if(q>.05) discard;
           // ink runs before it burns
-          float m=uMelt, x=vP.x; vec2 uv=vec2(vU.x*uSx,1.-vU.y); float n=texture2D(tNoise,vec2(x*.35,.17)).r*.55+texture2D(tNoise,vec2(x*1.3,.41)).r*.45; n=pow(n,2.2);
+          float m=uMelt*smoothstep(.22,.95,distance(vP,uBtn)), x=vP.x;   // the ink holds still around the button
+          vec2 uv=vec2(vU.x*uSx,1.-vU.y); float n=texture2D(tNoise,vec2(x*.35,.17)).r*.55+texture2D(tNoise,vec2(x*1.3,.41)).r*.45; n=pow(n,2.2);
           float drip=m*m*(.02+n*.85)*(.25+.75*uv.y); vec2 s=vec2(uv.x+(texture2D(tNoise,vec2(uv.y*.4-uT*.03,x*.3)).g-.5)*.05*m, uv.y-drip); s.x+=sin(uv.y*50.+uT*7.)*.0018*m; s=clamp(s,.001,.999);
           float ca=.004*m+.004*uAlarm; vec3 c=vec3(texture2D(tPage,vec2(s.x+ca,1.-s.y)).r,texture2D(tPage,vec2(s.x,1.-s.y)).g,texture2D(tPage,vec2(s.x-ca,1.-s.y)).b);
           float lum=dot(c,vec3(.299,.587,.114)); c=mix(c,vec3(lum*1.25,lum*.12,lum*.08),uAlarm*.6);
@@ -258,9 +260,9 @@
           gl_FragColor=vec4(c,1.); }` }));
     sheet.frustumCulled = false; sheet.renderOrder = 1; F.scene.add(sheet); F.sheet = sheet;
     // flames: every pixel looks down through moving air for burning paper beneath it
-    F.flames = [[.10, 0, 1], [.34, .47, .8]].map(([z, seed, gain], i) => {
+    F.flames = [[.12, 0, 1], [.22, .47, .8]].map(([z, seed, gain], i) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: Object.assign({ uSeed: { value: seed }, uGain: { value: gain }, uZ: { value: z } }, u), transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-        vertexShader: `varying vec2 vP; uniform float uAsp,uZ; void main(){ vP=vec2(position.x*(uAsp+.35),position.y*1.5+.42); gl_Position=projectionMatrix*modelViewMatrix*vec4(vP,uZ,1.); }`,
+        vertexShader: `varying vec2 vP; uniform float uAsp,uZ,uD; void main(){ vP=vec2(position.x*(uAsp+.35),position.y*1.5+.42); gl_Position=projectionMatrix*modelViewMatrix*vec4(vP*(1.-uZ/uD),uZ,1.); }`,
         fragmentShader: `${BURN_GLSL} varying vec2 vP; uniform float uSeed,uGain;
           void main(){
             vec2 a=vP*vec2(.80,.36)+vec2(uSeed,-uT*.36); vec3 n1=texture2D(tNoise,a).rgb; vec3 n2=texture2D(tNoise,vP*vec2(2.1,.86)+vec2(uSeed*2.,-uT*1.05)+(n1.rg-.5)*.22).rgb; vec3 n3=texture2D(tNoise,vP*vec2(4.6,1.9)+vec2(uSeed*5.,-uT*2.1)+(n2.rg-.5)*.20).rgb;
@@ -288,7 +290,7 @@
   }
   function lightFire(snap) {
     const F = W.fire, u = F.u, a = innerWidth / innerHeight, b = btnRect, bx = ((b.left + b.width / 2) / innerWidth * 2 - 1) * a, by = 1 - (b.top + b.height / 2) / innerHeight * 2;
-    u.uAsp.value = a; u.uSx.value = innerWidth / document.documentElement.clientWidth; u.uBtn.value.set(clamp(bx, -a, a), clamp(by, -1, 1)); u.uDmax.value = Math.hypot(a + Math.abs(u.uBtn.value.x), 1 + Math.abs(u.uBtn.value.y));
+    u.uAsp.value = a; u.uSx.value = innerWidth / document.documentElement.clientWidth; u.uBtn.value.set(clamp(bx, -a, a), clamp(by, -1, 1)); u.uD.value = 1 / W.lay.tan; u.uDmax.value = Math.hypot(a + Math.abs(u.uBtn.value.x), 1 + Math.abs(u.uBtn.value.y));
     const t = new THREE.CanvasTexture(snap); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; u.tPage.value = t; W.r.initTexture(t);
     const p = F.sparks.geometry.attributes.position; for (let i = 0; i < F.n; i++) { const x = rand(-a, a), y = rand(-1, 1); p.setXYZ(i, x, y, burnAt(x, y) + rand(-.25, .55)); } p.needsUpdate = true; F.on = true;
   }
@@ -815,7 +817,7 @@
 
   /* ---------- compile everything and upload every texture before it is needed ---------- */
   function sizeWorld(pr) {
-    W.pr = pr; W.r.setPixelRatio(pr); W.r.setSize(innerWidth, innerHeight, false); const a = innerWidth / innerHeight;
+    W.pr = pr; W.r.setPixelRatio(pr); W.r.setSize(innerWidth, innerHeight, false); wc.style.width = innerWidth + "px"; wc.style.height = innerHeight + "px"; const a = innerWidth / innerHeight;
     sizeSpace(); W.cam.fov = W.lay.fov; W.cam.aspect = a; W.cam.updateProjectionMatrix();
     if (!W.glow) return; W.earth.u.uTan.value.set(W.lay.tan * a, W.lay.tan); W.cloud.u.uAsp.value.set(Math.max(a, .6), Math.max(1, .6)); W.glow.material.uniforms.uH.value = innerHeight * pr / 2; W.glow.material.uniforms.uPx.value = pr;
   }
