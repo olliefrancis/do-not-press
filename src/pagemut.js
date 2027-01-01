@@ -1,6 +1,6 @@
   /* ---------------- each visit is a shade darker ---------------- */
   const dimFor = n => Math.min(.26, n * .09);
-  const dimEl = $("#dim");
+  const dimEl = $("#dim"), ticker = page.querySelector("marquee");
 
   /* The page you will come back to is photographed while the current one is idle, so nothing has to stop later. */
   const snapIgnore = el => el.parentNode === document.body && el.id !== "page";

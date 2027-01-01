@@ -12,6 +12,7 @@ R=lambda f:open(f).read()
 cut("  /* ---------- THE HOUSE AT THE END ---------- */","  /* taps */","""
   /* ---------- THE WORLD ---------- */
   html.live, html.live body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+  html.seated .new { animation-play-state: paused; }
   #world { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 6; display: none; pointer-events: none; }
   #dim { position: fixed; inset: 0; z-index: 2; background: #000; opacity: 0; pointer-events: none; }
   #grade { position: fixed; inset: 0; z-index: 7; display: none; opacity: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 48%, transparent 42%, rgba(0,2,6,.62) 108%); }

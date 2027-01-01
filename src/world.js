@@ -39,11 +39,11 @@
   function buildCam() {
     // final framing: the page fills the viewport exactly, pixel for pixel
     const lay = W.lay, zEnd = SCR.z + lay.dist, xEnd = lay.x, yEnd = lay.y;
-    K.x = track([[15, 640], [19, 330], [22.5, 40], [25, 9], [27.2, 6], [29.5, 3.4], [32, .7], [34.5, -1.1], [36.7, -1.6], [38.6, -1.64], [41, -1.9], [43.2, xEnd], [JT.end, xEnd]]);
-    K.y = track([[15, L(6200)], [19, L(1500)], [22.5, L(230)], [25, L(50)], [27.2, L(14)], [29.5, L(3.1)], [32, L(1.7)], [34.5, L(1.56)], [38.6, L(1.5)], [41, L(1.28)], [43.2, L(yEnd)], [JT.end, L(yEnd)]]);
+    K.x = track([[15, 640], [19, 330], [22.5, 40], [25, 9], [27.2, 6], [29.5, 3.4], [32, .7], [34.5, -1.1], [36.7, -1.6], [38.6, -1.64], [40.6, -1.9], [41.7, xEnd], [JT.end, xEnd]]);
+    K.y = track([[15, L(6200)], [19, L(1500)], [22.5, L(230)], [25, L(50)], [27.2, L(14)], [29.5, L(3.1)], [32, L(1.7)], [34.5, L(1.56)], [38.6, L(1.5)], [40.6, L(1.28)], [41.9, L(yEnd)], [JT.end, L(yEnd)]]);
     K.z = track([[15, -620], [19, -260], [22.5, 8], [25, 25], [27.2, 29], [29.5, 22.5], [32, 13], [34.5, 5.2], [36.7, 1.9], [38.6, -.25], [41, -2.25], [42.6, SCR.z + lay.dist + .22], [JT.end, zEnd]]);
-    K.yaw = track([[15, .9], [19, .55], [22.5, .2], [25, .1], [29.5, .13], [32, .1], [34.5, .07], [36.7, .05], [38.6, .06], [41, .03], [43, 0], [JT.end, 0]]);
-    K.pitch = track([[15, -90], [21, -90], [22.5, -87], [25, -64], [27.2, -23], [29.2, 6], [31, 9], [34.5, 1], [36.7, -1.5], [38.6, -4], [41, -6], [43, 0], [JT.end, 0]]);
+    K.yaw = track([[15, .9], [19, .55], [22.5, .2], [25, .1], [29.5, .13], [32, .1], [34.5, .07], [36.7, .05], [38.6, .06], [40.4, .03], [41.7, 0], [JT.end, 0]]);
+    K.pitch = track([[15, -90], [21, -90], [22.5, -87], [25, -64], [27.2, -23], [29.2, 6], [31, 9], [34.5, 1], [36.7, -1.5], [38.6, -4], [40.2, -6], [41.7, 0], [JT.end, 0]]);
     K.roll = track([[15, 0], [22, 0], [25, 3], [28, -2], [31, 0], [JT.end, 0]]);
   }
 
@@ -903,7 +903,7 @@
   }
   function renderWorld(tau, dt, t) {
     if (W.lost) return; const r = W.r; U.t.value = t; U.tau.value = tau;
-    if (tau > JT.end - .85 && !W.sharp) { W.sharp = true; sizeWorld(Math.min(window.devicePixelRatio || 1, 2)); }
+    if (tau > 41.84 && !W.sharp) { W.sharp = true; if (W.pr > 1.25) sizeWorld(1.25); grade.style.display = "none"; }     // from here the page is real and sharp by itself, so the scene around it can be drawn lightly
     if (tau < 16) {
       const u = W.earth.u, lat = K.lat(tau) * Math.PI / 180, lon = K.lon(tau) * Math.PI / 180, z = v3(K.lat(tau), K.lon(tau)), x = new THREE.Vector3(Math.cos(lon), 0, -Math.sin(lon)), y = new THREE.Vector3().crossVectors(z, x), ro = -.38 * (1 - sstep(5, 13, tau));
       const x2 = x.clone().multiplyScalar(Math.cos(ro)).addScaledVector(y, Math.sin(ro)), y2 = y.clone().multiplyScalar(Math.cos(ro)).addScaledVector(x, -Math.sin(ro)); void lat;
@@ -912,11 +912,11 @@
       r.render(W.earth.s, W.fsCam);
     }
     if (tau > JT.land) {
-      const c = W.cam, sway = reduce ? 0 : sstep(27, 30, tau) * (1 - sstep(41, 43, tau)), alt = Math.exp(K.y(tau)), breath = Math.sin(t * 1.9);
+      const c = W.cam, sway = reduce ? 0 : sstep(27, 30, tau) * (1 - sstep(40.2, 41.6, tau)), alt = Math.exp(K.y(tau)), breath = Math.sin(t * 1.9);
       c.position.set(K.x(tau) + Math.sin(t * .9) * .035 * sway, alt + (breath * .012 + Math.sin(t * 3.8) * .006 * (1 - sstep(35, 37, tau))) * sway, K.z(tau));
       c.rotation.order = "YXZ"; c.rotation.set((K.pitch(tau) + breath * .16 * sway) * Math.PI / 180, K.yaw(tau) + Math.sin(t * .7) * .006 * sway, (K.roll(tau) + Math.sin(t * .6) * .35 * sway) * (reduce ? 0 : 1) * Math.PI / 180);
       c.near = tau > 38 ? .02 : clamp(alt * .06, .04, 60); c.far = clamp(alt * 9, 900, 32000); c.updateProjectionMatrix();
-      const inside = tau > 39.2; W.outside.visible = !inside; W.pane.visible = W.cat.visible = !inside; W.room.visible = alt < 130;
+      const inside = tau > 38.85; W.outside.visible = !inside; W.pane.visible = W.cat.visible = !inside; W.room.visible = alt < 130;
       W.scene.fog.density = U.fog.value = Math.min(.021, .34 / (alt + 13)); W.scene.fog.color.setRGB(.040, .061, .078);
       const lv = lightLevel(tau, t), cut = tau > JT.cut; roomU.uLamp.value = lv; W.lampBulb.material.color.setRGB(lv, lv * .84, lv * .6); W.spill.intensity = 2.6 * lv + .10; 
       const mf = (.94 + .06 * Math.sin(t * 31) * Math.sin(t * 5.3)) * (tau > JT.cut + .1 && tau < JT.cut + .3 ? .12 : 1); roomU.uMon.value = mf; const calm = sstep(41.4, 43.3, tau);
@@ -947,17 +947,15 @@
      For the last stretch the reader is looking at the live page itself, held on the glass by a matching
      transform. When the camera arrives the transform is the identity, so there is nothing to swap. */
   function seatPage() {
-    J.seated = true; page.style.cssText = `width:${viewW() - VIEW.bar}px;transform-origin:0 0;will-change:transform;pointer-events:none`; page.querySelector(".wrap").style.cssText = "";
+    J.seated = true; page.style.cssText = `width:${viewW() - VIEW.bar}px;height:${viewH()}px;min-height:0;overflow:hidden;contain:strict;transform-origin:0 0;will-change:transform;pointer-events:none`;     // only the visible part, and nothing on it moving
+    document.documentElement.classList.add("seated"); ticker.stop && ticker.stop(); page.querySelector(".wrap").style.cssText = "";
     fbParts.forEach(p => p.el.style.cssText = ""); btn.classList.add("pressed"); sub.textContent = "\u00a0"; window.scrollTo(0, 0);
     dimEl.style.display = "block"; dimEl.style.opacity = dimFor(loops + 1);
   }
   function trackPage(tau) {
-    const o = W.lay, k = SCR.w / SCR.SW, w = viewW() - VIEW.bar, h = viewH(), L0 = SCR.x + (o.cx - o.SW / 2) * k, T0y = SCR.y - (o.cy - o.SH / 2) * k, v = new THREE.Vector3();
-    W.cam.updateMatrixWorld(); const q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => { v.set(L0 + x * o.cw * k, T0y - y * o.ch * k, SCR.z).project(W.cam); return [(v.x + 1) / 2 * viewW(), (1 - v.y) / 2 * h]; });
-    if (tau > 43 && Math.abs(q[3][0] - w) < .6 && Math.abs(q[3][1] - h) < .6 && Math.abs(q[0][0]) < .6 && Math.abs(q[0][1]) < .6) { page.style.transform = "none"; return; }     // arrived
-    // unit square to these four corners
-    const [a, b, c, d] = q, dx1 = b[0] - d[0], dx2 = c[0] - d[0], sx = a[0] - b[0] + d[0] - c[0], dy1 = b[1] - d[1], dy2 = c[1] - d[1], sy = a[1] - b[1] + d[1] - c[1], dt = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / dt, n = (dx1 * sy - sx * dy1) / dt;
-    page.style.transform = `matrix3d(${[(b[0] - a[0] + g * b[0]) / w, (b[1] - a[1] + g * b[1]) / w, 0, g / w, (c[0] - a[0] + n * c[0]) / h, (c[1] - a[1] + n * c[1]) / h, 0, n / h, 0, 0, 1, 0, a[0], a[1], 0, 1].map(x => x.toFixed(9)).join()})`;
+    const o = W.lay, c = W.cam.position, k = SCR.w / SCR.SW, h = viewH(), px = h / 2 / (o.tan * (c.z - SCR.z)), s = o.ch * k * px / h;      // screen pixels per metre at the glass
+    const x = viewW() / 2 + (SCR.x + (o.cx - o.SW / 2) * k - c.x) * px, y = h / 2 - (SCR.y - (o.cy - o.SH / 2) * k - c.y) * px;
+    page.style.transform = tau > 43 && Math.abs(s - 1) * h < .6 && Math.abs(x) < .6 && Math.abs(y) < .6 ? "none" : `translate(${x.toFixed(3)}px,${y.toFixed(3)}px) scale(${s.toFixed(6)})`;
   }
 
   /* ---------- journey control ---------- */

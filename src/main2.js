@@ -49,9 +49,9 @@
     if (W.gl3) { if (spc.style.display !== "none") spc.style.display = "none"; } else if (tau < 12.4) { renderSpace(dt); S.blank = false; }          // once Earth fills the frame there is nothing left to draw behind it
     else if (!S.blank) { S.blank = true; spc.style.display = "none"; }
     if (W.gl3 || J.live) renderFrame(t, raw > .25 ? .016 : raw, tau, melt, pulse);
-    grade.style.opacity = (sstep(16, 21, t) * (J.live ? 1 - sstep(JT.end - 3, JT.end - .4, tau) : 1)).toFixed(3);
+    grade.style.opacity = (sstep(16, 21, t) * (J.live ? 1 - sstep(39.6, 41.8, tau) : 1)).toFixed(3);
     if (J.on && !J.landed && t >= J.landT) return land();
-    renderTaps(dt);
+    if (!W.gl3) renderTaps(dt);
     hint.classList.toggle("on", t > 21 && canHint(t) && t - G.lastTap > 14);
 
     if (mode !== "fire" && t > 15 && t < 15.1 && !loop.flashed) { loop.flashed = true; flash.style.transition = "none"; flash.style.opacity = .35; requestAnimationFrame(() => { flash.style.transition = "opacity 1.2s"; flash.style.opacity = 0; }); }
@@ -81,10 +81,10 @@
     if (!DBG.from) redFlash();
     if (A.ctx) {
       const t = A.ctx.currentTime - DBG.from, go = (x, f) => { if (x >= DBG.from) f(t + x); };
-      go(0, x => sfxDisk(x, 3.6)); go(2.8, x => sfxRumble(x, 9.8)); go(FT.ignite, x => sfxSizzle(x, 7.4)); go(11.4, x => sfxWhoosh(x, 8)); sfxPad(Math.max(A.ctx.currentTime, t + 16.5));
-      go(FT.ignite - .1, x => { sfxWhoosh(x, 2.2); sfxRumble(x, FT.cross - FT.ignite + 1.5); }); A.nextBell = 22;
+      go(0, x => sfxDisk(x, 3.6)); go(3.3, x => sfxFire(x, 10)); go(12.3, x => sfxWhoosh(x, 7.2)); sfxPad(Math.max(A.ctx.currentTime, t + 16.5));
+      A.nextBell = 22;
     }
-    tapc.style.display = "block";
+    tapc.style.display = W.gl3 ? "none" : "block";
     last = performance.now(); T0 = last - DBG.from * 1000; running = true;
     if (DBG.hq) window.__end = () => J.landT; if (DBG.hq) window.__bt = () => (performance.now() - T0) / 1000;
     requestAnimationFrame(loop);
@@ -160,7 +160,7 @@
     E.list = []; E.ctx.clearRect(0, 0, emc.width, emc.height);
     dlgLayer.innerHTML = ""; D.list = []; story.innerHTML = ""; muteBtn.style.display = "none";
     tapc.style.display = "none"; G.list = []; hint.classList.remove("on"); J.on = J.live = false;
-    document.documentElement.classList.remove("live"); X.hold = null; VIEW.held = false; if (W.fire) W.fire.on = false;
+    document.documentElement.classList.remove("live", "seated"); ticker.start && ticker.start(); X.hold = null; VIEW.held = false; if (W.fire) W.fire.on = false;
     releaseAwake(); redwash.style.opacity = 0; page.style.cssText = ""; page.querySelector(".wrap").style.cssText = "";
     fbParts.forEach(p => p.el.style.cssText = ""); fbParts = [];
   }
