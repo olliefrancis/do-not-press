@@ -151,9 +151,8 @@
   }
 
   /* ---------- words made of dust ----------
-     Each line gathers out of drifting grains, sits still as ordinary crisp text, then comes apart:
-     the letters smear into smoke while the grains they were made of blow away. */
-  const DUST = { in: 1.75, show: 1.15, gone: 3.3 };
+     Each line fades up as ordinary crisp text, then thins out like breath, leaving a few fine grains. */
+  const DUST = { gone: 3.1 };
   const DUST_ON = `float onset(vec2 q){ return texture2D(tNoise,q*.13+uSeed).r*.55+clamp(q.x/uSize.x,0.,1.)*.45; }`;
   function dropWord(l) { if (l.g) { l.g.tex.dispose(); l.g.quad.geometry.dispose(); l.g.quad.material.dispose(); l.g.pts.geometry.dispose(); l.g.pts.material.dispose(); l.g = null; } }
   function buildWord(l, n) {
@@ -170,23 +169,22 @@
       vertexShader: `varying vec2 vQ; uniform vec4 uBox; uniform vec2 uView,uSize; void main(){ vec2 p=vec2(position.x*.5+.5,.5-position.y*.5); vQ=p*uSize; vec2 s=(uBox.xy+p*uBox.zw)/uView; gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.); }`,
       fragmentShader: `varying vec2 vQ; uniform sampler2D tText,tNoise; uniform float uIn,uOut,uA,uT,uSeed; uniform vec2 uSize;
         ${DUST_ON}
-        void main(){ float o=onset(vQ); float e=1.-smoothstep(0.,1.,(uIn-o*.75-.25)/.95), g=uOut<0.?0.:clamp((uOut-o*1.0)/1.75,0.,1.), l=max(e*.55,g);
+        void main(){ float o=onset(vQ); float e=0., g=uOut<0.?0.:clamp((uOut-o*.45)/1.7,0.,1.); g=g*g*(3.-2.*g); float l=g*.55;
           vec2 a=texture2D(tNoise,vQ*.17+vec2(uSeed,-uT*.016)).rg-.5, b=texture2D(tNoise,vQ*.52+vec2(-uT*.022,uSeed)).rg-.5; 
-          vec2 flow=(a*2.5+b*.85)*l*(.35+.65*l)+vec2(.55,-.62)*g*g-vec2(.25,-.20)*e*e; vec2 s=(vQ-flow)/uSize; s.y=1.-s.y; float inb=step(0.,s.x)*step(s.x,1.)*step(0.,s.y)*step(s.y,1.);
-          float wisp=texture2D(tNoise,vQ*.9+b*.6+vec2(-uT*.03,uT*.02)).r; float m=texture2D(tText,s,l*3.0).a*inb; m*=mix(1.,smoothstep(.22,.72,wisp)*1.5,min(1.,l*1.6));
-          float al=m*pow(1.-g,.95)*(1.+g*.5)*(1.-e*e); float gl=texture2D(tText,s,4.6).a*inb*(1.-g)*(1.-e);
+          vec2 flow=(a*.85+b*.16)*l*l+vec2(.10,-.16)*g*g; vec2 s=(vQ-flow)/uSize; s.y=1.-s.y; float inb=step(0.,s.x)*step(s.x,1.)*step(0.,s.y)*step(s.y,1.);
+          float wisp=texture2D(tNoise,vQ*.9+b*.6+vec2(-uT*.03,uT*.02)).r; float m=texture2D(tText,s,l*3.0).a*inb; m*=mix(1.,smoothstep(.10,.80,wisp)*1.25,l);
+          float al=m*pow(1.-g,1.25); float gl=texture2D(tText,s,4.6).a*inb*(1.-g)*(1.-e);
           vec3 c=mix(vec3(.933,.945,1.),mix(vec3(.45,.62,1.),vec3(.95,.55,.70),smoothstep(.35,.7,a.x+.5)),smoothstep(.04,.75,l));
           vec2 ed=smoothstep(vec2(0.),vec2(.7),vQ)*smoothstep(vec2(0.),vec2(.7),uSize-vQ); al*=ed.x*ed.y*uA; gl_FragColor=vec4(c*al+vec3(.42,.52,1.)*gl*.20*ed.x*ed.y*uA,al); }` }, common)));
-    const N = Math.min(coarse ? 3200 : 7000, Math.round(ink.length / 2 * 1.5)), P = new Float32Array(N * 3), Q = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const j = Math.floor(Math.random() * ink.length / 2) * 2, qx = ink[j] / fs, qy = ink[j + 1] / fs; P[i * 3] = qx; P[i * 3 + 1] = qy; P[i * 3 + 2] = noiseAt(qx * .13 + u.uSeed.value, qy * .13 + u.uSeed.value, 0) * .55 + clamp(qx / u.uSize.value.x) * .45; for (let q = 0; q < 4; q++) Q[i * 4 + q] = Math.random(); }
+    const N = Math.min(coarse ? 420 : 750, Math.round(ink.length / 8)), P = new Float32Array(N * 3), Q = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const j = Math.floor(Math.random() * ink.length / 2) * 2, qx = ink[j] / fs, qy = ink[j + 1] / fs; P[i * 3] = qx; P[i * 3 + 1] = qy; P[i * 3 + 2] = noiseAt(qx * .13 + u.uSeed.value, qy * .13 + u.uSeed.value, 0) * .55 + clamp(qx / u.uSize.value.x) * .45; for (let q = 0; q < 4; q++) Q[i * 4 + q] = Math.random(); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aR", new THREE.BufferAttribute(Q, 4));
     const pts = new THREE.Points(g, new THREE.ShaderMaterial(Object.assign({}, common, { blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec4 aR; uniform float uIn,uOut,uT,uFs,uPx; uniform vec4 uBox; uniform vec2 uView,uSize; varying vec3 vC; varying float vA;
         void main(){ vec2 p=position.xy; float o=position.z, ph=aR.x*6.283; vA=0.; vec2 c=p-uSize*.5;
-          if(uOut>=0.){ float a=uOut-o*1.0-aR.w*.35, life=1.4+1.5*aR.y*aR.y+aR.x*.4, k=a/life; if(a>0.&&k<1.){ 
-              vec2 sw=vec2(sin(p.y*1.7+a*1.5+ph*.35)+.5*sin(p.x*2.3-a*2.1+ph),cos(p.x*1.4-a*1.3+ph*.35)+.5*sin(p.y*3.1+a*1.9+ph)); p+=sw*.34*a*(.4+aR.z)+vec2(.34+.42*aR.z,-.36-.48*aR.x)*a*a*.62+c*.11*a; vA=smoothstep(0.,.10,a)*pow(1.-k,1.4); } }
-          else { float k=clamp((uIn-o*.75-aR.w*.25)/1.05,0.,1.), e=1.-k; e*=e; p+=(vec2(sin(ph+e*3.),cos(ph*1.7+e*2.6))*(.6+1.5*aR.y)+c*.12+vec2(-.5,.35))*e; vA=smoothstep(0.,.30,k)*(1.-smoothstep(.80,1.,k))*.8; }
-          vA*=.65+.35*sin(uT*9.*aR.y+ph*5.); vec3 tint=aR.z<.45?vec3(.62,.76,1.):aR.z<.75?vec3(1.):aR.z<.9?vec3(1.,.68,.80):vec3(1.,.86,.62); vC=mix(vec3(.94,.95,1.),tint,.75);
-          vec2 s=(uBox.xy+p*uFs)/uView; gl_PointSize=max(1.,(1.7+3.0*aR.y*aR.y+step(.965,aR.w)*4.)*uPx*clamp(uFs/56.,.55,1.3)); gl_Position=vA<=0.?vec4(2.,2.,2.,1.):vec4(s.x*2.-1.,1.-s.y*2.,0.,1.); }`,
+          if(uOut>=0.){ float a=uOut-o*.45-.25-aR.w*.5, life=1.3+.9*aR.y, k=a/life; if(a>0.&&k<1.){ 
+              vec2 sw=vec2(sin(p.y*1.7+a*1.5+ph*.35)+.5*sin(p.x*2.3-a*2.1+ph),cos(p.x*1.4-a*1.3+ph*.35)+.5*sin(p.y*3.1+a*1.9+ph)); p+=sw*.07*a+vec2(.10+.12*aR.z,-.14-.16*aR.x)*a*a*.6; vA=smoothstep(0.,.35,a)*pow(1.-k,1.5)*.62; } }
+                    vA*=.65+.35*sin(uT*9.*aR.y+ph*5.); vec3 tint=aR.z<.45?vec3(.62,.76,1.):aR.z<.75?vec3(1.):aR.z<.9?vec3(1.,.68,.80):vec3(1.,.86,.62); vC=mix(vec3(.94,.95,1.),tint,.75);
+          vec2 s=(uBox.xy+p*uFs)/uView; gl_PointSize=max(1.,(1.2+1.5*aR.y*aR.y)*uPx*clamp(uFs/56.,.55,1.3)); gl_Position=vA<=0.?vec4(2.,2.,2.,1.):vec4(s.x*2.-1.,1.-s.y*2.,0.,1.); }`,
       fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 p=gl_PointCoord*2.-1.; float r=dot(p,p); if(r>1.) discard; gl_FragColor=vec4(vC*vA*(exp(-r*3.)*1.35),1.); }` })));
     quad.frustumCulled = pts.frustumCulled = false; quad.renderOrder = 1; pts.renderOrder = 2; l.g = { tex: t, quad, pts, u, key: viewW() + "x" + viewH() };
   }
@@ -199,7 +197,7 @@
       const a = t - l.at, o = t - l.out, live = a > -.7 && o < DUST.gone; if (!live) { if (l.g) { S2.remove(l.g.quad, l.g.pts); dropWord(l); } return; }
       if (!l.g || (l.g.key !== viewW() + "x" + viewH() && o < 0)) { if (l.g) S2.remove(l.g.quad, l.g.pts); buildWord(l, i); S2.add(l.g.quad, l.g.pts); W.r.initTexture(l.g.tex); }
       if (a < 0) { l.g.quad.visible = l.g.pts.visible = false; return; }
-      const u = l.g.u, still = a > DUST.in + .6 && o < 0; u.uIn.value = a; u.uOut.value = o >= 0 ? o : -1; u.uPx.value = W.pr; u.uA.value = o >= 0 ? sstep(0, .07, o) : 1 - sstep(DUST.in, DUST.in + .5, a); l.g.quad.visible = l.g.pts.visible = !still; any = any || !still;
+      const u = l.g.u, still = o < 0; u.uIn.value = a; u.uOut.value = o >= 0 ? o : -1; u.uPx.value = W.pr; u.uA.value = o >= 0 ? sstep(0, .07, o) : 0; l.g.quad.visible = l.g.pts.visible = !still; any = any || !still;
     });
     if (any) W.r.render(S2, W.fsCam);
   }

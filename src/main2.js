@@ -22,7 +22,7 @@
       drawGL(t, melt, burn, pulse);
       if (t > 16.2) { glc.style.display = "none"; }
     } else if (mode === "fire") {
-      if (t > .05 && page.style.visibility !== "hidden") page.style.visibility = "hidden";
+      if (t > .05 && !J.seated && page.style.visibility !== "hidden") page.style.visibility = "hidden";
     } else if (mode === "dom") {
       page.style.transform = `translate(${shakeX}px,${shakeY}px)`;
       updateFallback(t, dt, melt, burn, pulse);
@@ -33,7 +33,7 @@
     if (rate || E.list.length) updateEmbers(dt, rate); else if (t > 20 && emc.style.display !== "none") emc.style.display = "none";
 
     if (!J.on && t >= earthAt) startJourney(earthAt);
-    const tau = J.live ? t - J.t0 : -1;
+    const tau = J.live ? tauOf(t - J.t0) : -1;
 
     // space speed schedule
     let sp;
@@ -57,7 +57,7 @@
     if (mode !== "fire" && t > 15 && t < 15.1 && !loop.flashed) { loop.flashed = true; flash.style.transition = "none"; flash.style.opacity = .35; requestAnimationFrame(() => { flash.style.transition = "opacity 1.2s"; flash.style.opacity = 0; }); }
 
     updateStory(t);
-    if (A.ctx && t > A.nextBell && t < earthAt + 6) { bell(); A.nextBell = t + rand(2.5, 6); }
+    if (A.ctx && t > A.nextBell && t < earthAt + 9) { bell(); A.nextBell = t + rand(2.5, 6); }
 
     requestAnimationFrame(loop);
   }
@@ -74,7 +74,7 @@
     if (!W.gl3) initSpace(); earthAt = JS; S.speed = .012; X.travel = 0; X.neb = 3.2; resetTaps(); document.documentElement.classList.add("live");
     W.eased = false; W.slow = 16; W.cool = 1; W.sharp = false;
     spc.style.display = "block"; emc.style.display = "block"; dimEl.style.display = "none"; grade.style.display = "block";
-    muteBtn.style.display = "block";
+    muteBtn.style.display = "block"; muteBtn.style.opacity = 1;
     D.list = []; D.falling = false; D.nextIdx = DBG.from > 5 ? msgs.length : 0; E.list = []; loop.flashed = loop.jumped = false;
     J.on = J.live = J.dark = false; G.list = []; G.lastTap = -99;
     buildStory();
@@ -86,7 +86,7 @@
     }
     tapc.style.display = "block";
     last = performance.now(); T0 = last - DBG.from * 1000; running = true;
-    if (DBG.hq) window.__bt = () => (performance.now() - T0) / 1000;
+    if (DBG.hq) window.__end = () => J.landT; if (DBG.hq) window.__bt = () => (performance.now() - T0) / 1000;
     requestAnimationFrame(loop);
   }
 
@@ -100,7 +100,7 @@
     const tClick = performance.now();
     await frames(2);
     let snap = null;
-    btnRect = btn.getBoundingClientRect(); VIEW.w = innerWidth; VIEW.h = innerHeight; VIEW.held = true;     // the fire is staged against exactly what was on screen at this moment
+    btnRect = btn.getBoundingClientRect(); VIEW.w = innerWidth; VIEW.h = innerHeight; VIEW.bar = innerWidth - document.documentElement.clientWidth; VIEW.held = true;     // the fire is staged against exactly what was on screen at this moment
     try {
       if (window.html2canvas) {
         const shot = {
@@ -148,7 +148,7 @@
     document.documentElement.style.overflow = ""; window.scrollTo(0, 0);        // back to the front page, from the top
     await frames(2);
     if (J.dark) { flash.style.transition = "opacity 1.5s"; flash.style.opacity = 0; setTimeout(() => flash.style.background = "#fff", 1600); }
-    wc.style.transition = "opacity .45s linear"; wc.style.opacity = 0; await wait(480); wc.style.display = "none";
+    wc.style.transition = "opacity .25s linear"; wc.style.opacity = 0; await wait(280); wc.style.display = "none";      // the page beneath is already the one on screen
     await wait(900);
     const ctx = A.ctx; sfxPop(ctx ? ctx.currentTime : 0); btn.classList.remove("pressed"); await wait(420);
     for (let i = 1; i <= AGAIN.length; i++) { sub.textContent = AGAIN.slice(0, i); await wait(AGAIN[i - 1] === "." ? 420 : 34); }

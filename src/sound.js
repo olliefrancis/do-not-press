@@ -51,7 +51,7 @@
   function sfxGusts(t0, dur) {                             // wind that wanders, in two voices
     const c = A.ctx; if (!c) return; [[230, 520, .8, .95, -.35], [620, 1250, 5, .17, .4]].forEach(([lo, hi, q, vol, pan], k) => {
       const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(), pts = [[0, 0]]; f.type = "bandpass"; f.Q.value = q; f.frequency.setValueAtTime(lo, t0);
-      for (let t = 1.4 + k * .7; t < dur - 2.5; t += rand(1.1, 2.4)) { const s = Math.random(), shape = Math.sin(Math.PI * Math.min(1, .15 + t / dur * .85)); pts.push([t, vol * (.35 + .65 * s) * (.4 + .6 * shape)]); f.frequency.linearRampToValueAtTime(lerp(lo, hi, s), t0 + t); }
+      for (let t = 1.1 + k * .6; t < dur - 2.5; t += rand(1.1, 2.4)) { const s = Math.random(), shape = Math.sin(Math.PI * Math.min(1, .34 + t / dur * .66)); pts.push([t, vol * (.35 + .65 * s) * (.4 + .6 * shape)]); f.frequency.linearRampToValueAtTime(lerp(lo, hi, s), t0 + t); }
       pts.push([dur, 0]); env(g, t0, pts); n.connect(f).connect(g); panTo(g, pan, A.master); n.start(t0, k * .7); n.stop(t0 + dur + .1); });
   }
   function sfxRain(t0, dur) {
@@ -63,10 +63,10 @@
   }
   function sfxPop(t0) { const c = A.ctx; if (!c) return; sfxThunk(t0, .35, 0); const n = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "bandpass"; f.frequency.value = 3200; g.gain.setValueAtTime(.4, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .03); n.connect(f).connect(g).connect(A.master); n.start(t0); n.stop(t0 + .05); }
   function scoreJourney(jt0) {
-    const c = A.ctx; if (!c) return; const now = (performance.now() - T0) / 1000, at = x => c.currentTime + jt0 + x - now, go = (x, f) => { if (at(x) > c.currentTime - .02) f(Math.max(c.currentTime, at(x))); };
+    const c = A.ctx; if (!c) return; const now = (performance.now() - T0) / 1000, at = x => c.currentTime + jt0 + whenTau(x) - now, go = (x, f) => { if (at(x) > c.currentTime - .02) f(Math.max(c.currentTime, at(x))); };
     // coming down through the weather, and nothing else
-    if (A.padOut) A.padOut.gain.setTargetAtTime(0, Math.max(c.currentTime, at(6.5)), 1.6);
-    go(8.5, t => sfxGusts(t, 18)); go(13.2, t => sfxRain(t, 7.5)); go(15.1, t => sfxThunder(t, 6)); if (A.padOut) A.padOut.gain.setTargetAtTime(.10, Math.max(c.currentTime, at(26)), 2.2);
+    if (A.padOut) A.padOut.gain.setTargetAtTime(0, Math.max(c.currentTime, at(11.6)), 1.3);     // the quiet of space holds until the first cloud
+    go(11.7, t => sfxGusts(t, 15)); go(12.9, t => sfxRain(t, 7.5)); go(15.1, t => sfxThunder(t, 6)); if (A.padOut) A.padOut.gain.setTargetAtTime(.10, Math.max(c.currentTime, at(26)), 2.2);
     go(24.4, t => sfxCrickets(t, 9)); go(25.6, sfxOwl); go(26, t => sfxMusicBox(t, 10)); go(28.6, sfxCreak); go(30.4, t => sfxThunk(t, .12, .3)); go(33.1, t => sfxZap(t - .25 > c.currentTime ? t - .25 : t, .25));
     go(33.4, t => sfxBreath(t, 1, .09)); go(27, t => sfxHum(t, JT.end - 27)); go(35.55, t => sfxZap(t, .12));
     go(JT.cut, t => { sfxZap(t, .5); sfxThunk(t, .75, 0); sfxGroan(t, 5, 31, .75); }); go(JT.cut + 1.02, t => sfxZap(t, .1)); go(38, sfxCreak); go(37.8, t => sfxTicks(t, t + JT.end - 38.2)); go(39.2, t => sfxBreath(t, 1, .17));

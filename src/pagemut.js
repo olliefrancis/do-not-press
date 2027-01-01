@@ -16,7 +16,7 @@
   }
   function dimCanvas(cv, a) { if (a > 0) { const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(0, 0, cv.width, cv.height); } return cv; }
   function cropNext() {
-    const s = snapNext.width / document.documentElement.clientWidth, cv = document.createElement("canvas"); cv.width = snapNext.width; cv.height = Math.round(innerHeight * s);
+    const s = snapNext.width / (viewW() - VIEW.bar), cv = document.createElement("canvas"); cv.width = snapNext.width; cv.height = Math.round(innerHeight * s);
     const c = cv.getContext("2d"); c.fillStyle = "#bdbdbd"; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(snapNext, 0, 0); return dimCanvas(cv, dimFor(loops + 1));
   }
   const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));

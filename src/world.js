@@ -3,7 +3,7 @@
      Built in small slices while the front page sits idle, so nothing is constructed mid-zoom.
      ===================================================================================== */
   const coarse = matchMedia("(pointer: coarse)").matches;
-  const VIEW = { w: 0, h: 0, held: false }, viewW = () => VIEW.held ? VIEW.w : innerWidth, viewH = () => VIEW.held ? VIEW.h : innerHeight;
+  const VIEW = { w: 0, h: 0, held: false, bar: 0 }, viewW = () => VIEW.held ? VIEW.w : innerWidth, viewH = () => VIEW.held ? VIEW.h : innerHeight;
   const W = { ok: false, ready: false, failed: false, tasks: [], pr: 1, slow: 0, cool: 0, fig: true, pageTex: null, lay: null };
   const HOUSE = { lat: 51.75, lon: -2.2 };
   const JT = { cloudIn: 12.0, cloudOut: 19.4, land: 15.6, cut: 36.7, end: 44 };
@@ -27,6 +27,10 @@
     };
   }
   const L = Math.log;
+  // The approach to Earth is taken slowly: this many extra seconds are spent before the clouds, none after.
+  const SLOW = 5, slowT = track([[0, 0], [4.2, 3.0], [10.8, 7.4], [17, 11.9], [19.5, 14.3], [20.5, 15.5]]);
+  const tauOf = s => s <= 0 ? s : s >= 20.5 ? s - SLOW : slowT(s);
+  const whenTau = x => { if (x <= 0 || x >= 15.5) return x <= 0 ? x : x + SLOW; let a = 0, b = 20.5; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; slowT(m) < x ? a = m : b = m; } return a; };
   const K = {
     alt: track([[0, L(420)], [3.5, L(16)], [6.5, L(3.6)], [9.5, L(1.5)], [12, L(.5)], [14.5, L(.05)], [16, L(.02)]]),
     lon: track([[0, 100], [3.5, 74], [6.5, 40], [9.5, 8], [12, HOUSE.lon]]),
@@ -361,9 +365,8 @@
   }
 
   /* ---------- words made of dust ----------
-     Each line gathers out of drifting grains, sits still as ordinary crisp text, then comes apart:
-     the letters smear into smoke while the grains they were made of blow away. */
-  const DUST = { in: 1.75, show: 1.15, gone: 3.3 };
+     Each line fades up as ordinary crisp text, then thins out like breath, leaving a few fine grains. */
+  const DUST = { gone: 3.1 };
   const DUST_ON = `float onset(vec2 q){ return texture2D(tNoise,q*.13+uSeed).r*.55+clamp(q.x/uSize.x,0.,1.)*.45; }`;
   function dropWord(l) { if (l.g) { l.g.tex.dispose(); l.g.quad.geometry.dispose(); l.g.quad.material.dispose(); l.g.pts.geometry.dispose(); l.g.pts.material.dispose(); l.g = null; } }
   function buildWord(l, n) {
@@ -380,23 +383,22 @@
       vertexShader: `varying vec2 vQ; uniform vec4 uBox; uniform vec2 uView,uSize; void main(){ vec2 p=vec2(position.x*.5+.5,.5-position.y*.5); vQ=p*uSize; vec2 s=(uBox.xy+p*uBox.zw)/uView; gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.); }`,
       fragmentShader: `varying vec2 vQ; uniform sampler2D tText,tNoise; uniform float uIn,uOut,uA,uT,uSeed; uniform vec2 uSize;
         ${DUST_ON}
-        void main(){ float o=onset(vQ); float e=1.-smoothstep(0.,1.,(uIn-o*.75-.25)/.95), g=uOut<0.?0.:clamp((uOut-o*1.0)/1.75,0.,1.), l=max(e*.55,g);
+        void main(){ float o=onset(vQ); float e=0., g=uOut<0.?0.:clamp((uOut-o*.45)/1.7,0.,1.); g=g*g*(3.-2.*g); float l=g*.55;
           vec2 a=texture2D(tNoise,vQ*.17+vec2(uSeed,-uT*.016)).rg-.5, b=texture2D(tNoise,vQ*.52+vec2(-uT*.022,uSeed)).rg-.5; 
-          vec2 flow=(a*2.5+b*.85)*l*(.35+.65*l)+vec2(.55,-.62)*g*g-vec2(.25,-.20)*e*e; vec2 s=(vQ-flow)/uSize; s.y=1.-s.y; float inb=step(0.,s.x)*step(s.x,1.)*step(0.,s.y)*step(s.y,1.);
-          float wisp=texture2D(tNoise,vQ*.9+b*.6+vec2(-uT*.03,uT*.02)).r; float m=texture2D(tText,s,l*3.0).a*inb; m*=mix(1.,smoothstep(.22,.72,wisp)*1.5,min(1.,l*1.6));
-          float al=m*pow(1.-g,.95)*(1.+g*.5)*(1.-e*e); float gl=texture2D(tText,s,4.6).a*inb*(1.-g)*(1.-e);
+          vec2 flow=(a*.85+b*.16)*l*l+vec2(.10,-.16)*g*g; vec2 s=(vQ-flow)/uSize; s.y=1.-s.y; float inb=step(0.,s.x)*step(s.x,1.)*step(0.,s.y)*step(s.y,1.);
+          float wisp=texture2D(tNoise,vQ*.9+b*.6+vec2(-uT*.03,uT*.02)).r; float m=texture2D(tText,s,l*3.0).a*inb; m*=mix(1.,smoothstep(.10,.80,wisp)*1.25,l);
+          float al=m*pow(1.-g,1.25); float gl=texture2D(tText,s,4.6).a*inb*(1.-g)*(1.-e);
           vec3 c=mix(vec3(.933,.945,1.),mix(vec3(.45,.62,1.),vec3(.95,.55,.70),smoothstep(.35,.7,a.x+.5)),smoothstep(.04,.75,l));
           vec2 ed=smoothstep(vec2(0.),vec2(.7),vQ)*smoothstep(vec2(0.),vec2(.7),uSize-vQ); al*=ed.x*ed.y*uA; gl_FragColor=vec4(c*al+vec3(.42,.52,1.)*gl*.20*ed.x*ed.y*uA,al); }` }, common)));
-    const N = Math.min(coarse ? 3200 : 7000, Math.round(ink.length / 2 * 1.5)), P = new Float32Array(N * 3), Q = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const j = Math.floor(Math.random() * ink.length / 2) * 2, qx = ink[j] / fs, qy = ink[j + 1] / fs; P[i * 3] = qx; P[i * 3 + 1] = qy; P[i * 3 + 2] = noiseAt(qx * .13 + u.uSeed.value, qy * .13 + u.uSeed.value, 0) * .55 + clamp(qx / u.uSize.value.x) * .45; for (let q = 0; q < 4; q++) Q[i * 4 + q] = Math.random(); }
+    const N = Math.min(coarse ? 420 : 750, Math.round(ink.length / 8)), P = new Float32Array(N * 3), Q = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const j = Math.floor(Math.random() * ink.length / 2) * 2, qx = ink[j] / fs, qy = ink[j + 1] / fs; P[i * 3] = qx; P[i * 3 + 1] = qy; P[i * 3 + 2] = noiseAt(qx * .13 + u.uSeed.value, qy * .13 + u.uSeed.value, 0) * .55 + clamp(qx / u.uSize.value.x) * .45; for (let q = 0; q < 4; q++) Q[i * 4 + q] = Math.random(); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("aR", new THREE.BufferAttribute(Q, 4));
     const pts = new THREE.Points(g, new THREE.ShaderMaterial(Object.assign({}, common, { blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec4 aR; uniform float uIn,uOut,uT,uFs,uPx; uniform vec4 uBox; uniform vec2 uView,uSize; varying vec3 vC; varying float vA;
         void main(){ vec2 p=position.xy; float o=position.z, ph=aR.x*6.283; vA=0.; vec2 c=p-uSize*.5;
-          if(uOut>=0.){ float a=uOut-o*1.0-aR.w*.35, life=1.4+1.5*aR.y*aR.y+aR.x*.4, k=a/life; if(a>0.&&k<1.){ 
-              vec2 sw=vec2(sin(p.y*1.7+a*1.5+ph*.35)+.5*sin(p.x*2.3-a*2.1+ph),cos(p.x*1.4-a*1.3+ph*.35)+.5*sin(p.y*3.1+a*1.9+ph)); p+=sw*.34*a*(.4+aR.z)+vec2(.34+.42*aR.z,-.36-.48*aR.x)*a*a*.62+c*.11*a; vA=smoothstep(0.,.10,a)*pow(1.-k,1.4); } }
-          else { float k=clamp((uIn-o*.75-aR.w*.25)/1.05,0.,1.), e=1.-k; e*=e; p+=(vec2(sin(ph+e*3.),cos(ph*1.7+e*2.6))*(.6+1.5*aR.y)+c*.12+vec2(-.5,.35))*e; vA=smoothstep(0.,.30,k)*(1.-smoothstep(.80,1.,k))*.8; }
-          vA*=.65+.35*sin(uT*9.*aR.y+ph*5.); vec3 tint=aR.z<.45?vec3(.62,.76,1.):aR.z<.75?vec3(1.):aR.z<.9?vec3(1.,.68,.80):vec3(1.,.86,.62); vC=mix(vec3(.94,.95,1.),tint,.75);
-          vec2 s=(uBox.xy+p*uFs)/uView; gl_PointSize=max(1.,(1.7+3.0*aR.y*aR.y+step(.965,aR.w)*4.)*uPx*clamp(uFs/56.,.55,1.3)); gl_Position=vA<=0.?vec4(2.,2.,2.,1.):vec4(s.x*2.-1.,1.-s.y*2.,0.,1.); }`,
+          if(uOut>=0.){ float a=uOut-o*.45-.25-aR.w*.5, life=1.3+.9*aR.y, k=a/life; if(a>0.&&k<1.){ 
+              vec2 sw=vec2(sin(p.y*1.7+a*1.5+ph*.35)+.5*sin(p.x*2.3-a*2.1+ph),cos(p.x*1.4-a*1.3+ph*.35)+.5*sin(p.y*3.1+a*1.9+ph)); p+=sw*.07*a+vec2(.10+.12*aR.z,-.14-.16*aR.x)*a*a*.6; vA=smoothstep(0.,.35,a)*pow(1.-k,1.5)*.62; } }
+                    vA*=.65+.35*sin(uT*9.*aR.y+ph*5.); vec3 tint=aR.z<.45?vec3(.62,.76,1.):aR.z<.75?vec3(1.):aR.z<.9?vec3(1.,.68,.80):vec3(1.,.86,.62); vC=mix(vec3(.94,.95,1.),tint,.75);
+          vec2 s=(uBox.xy+p*uFs)/uView; gl_PointSize=max(1.,(1.2+1.5*aR.y*aR.y)*uPx*clamp(uFs/56.,.55,1.3)); gl_Position=vA<=0.?vec4(2.,2.,2.,1.):vec4(s.x*2.-1.,1.-s.y*2.,0.,1.); }`,
       fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 p=gl_PointCoord*2.-1.; float r=dot(p,p); if(r>1.) discard; gl_FragColor=vec4(vC*vA*(exp(-r*3.)*1.35),1.); }` })));
     quad.frustumCulled = pts.frustumCulled = false; quad.renderOrder = 1; pts.renderOrder = 2; l.g = { tex: t, quad, pts, u, key: viewW() + "x" + viewH() };
   }
@@ -409,7 +411,7 @@
       const a = t - l.at, o = t - l.out, live = a > -.7 && o < DUST.gone; if (!live) { if (l.g) { S2.remove(l.g.quad, l.g.pts); dropWord(l); } return; }
       if (!l.g || (l.g.key !== viewW() + "x" + viewH() && o < 0)) { if (l.g) S2.remove(l.g.quad, l.g.pts); buildWord(l, i); S2.add(l.g.quad, l.g.pts); W.r.initTexture(l.g.tex); }
       if (a < 0) { l.g.quad.visible = l.g.pts.visible = false; return; }
-      const u = l.g.u, still = a > DUST.in + .6 && o < 0; u.uIn.value = a; u.uOut.value = o >= 0 ? o : -1; u.uPx.value = W.pr; u.uA.value = o >= 0 ? sstep(0, .07, o) : 1 - sstep(DUST.in, DUST.in + .5, a); l.g.quad.visible = l.g.pts.visible = !still; any = any || !still;
+      const u = l.g.u, still = o < 0; u.uIn.value = a; u.uOut.value = o >= 0 ? o : -1; u.uPx.value = W.pr; u.uA.value = o >= 0 ? sstep(0, .07, o) : 0; l.g.quad.visible = l.g.pts.visible = !still; any = any || !still;
     });
     if (any) W.r.render(S2, W.fsCam);
   }
@@ -793,7 +795,7 @@
 
   /* ---------- the monitor ---------- */
   function layoutScreen() {
-    const vw = document.documentElement.clientWidth, iw = viewW(), vh = viewH(), asp = vw / vh, { SW, SH } = SCR, TB = 22, CH = 33;
+    const vw = viewW() - VIEW.bar, iw = viewW(), vh = viewH(), asp = vw / vh, { SW, SH } = SCR, TB = 22, CH = 33;
     const cw = Math.min(SW - 44, (SH - TB - 18 - CH - 6) * asp), ch = cw / asp, k = SCR.w / SW;
     const l = Math.round(clamp((SW - cw - 6) / 2 + (cw < 290 ? 40 : 0), 6, SW - cw - 20)), t = Math.round((SH - TB - ch - CH - 6) / 2);
     const cx = l + 4, cy = t + CH + 4, fov = asp < 1 ? 64 : 50, tan = Math.tan(fov * Math.PI / 360);
@@ -829,18 +831,20 @@
     const led = new THREE.Mesh(new THREE.CircleGeometry(.0045, 10), new THREE.MeshBasicMaterial({ color: 0x66ff7a, fog: false })); led.position.set(SCR.x + w / 2, SCR.y - h / 2 - .045, SCR.z + .027); G.add(led);
     W.desk = document.createElement("canvas"); W.desk.width = 1320; W.desk.height = 990; W.deskTex = new THREE.CanvasTexture(W.desk); W.deskTex.anisotropy = 4;
     W.blank = tex(cvs(8, 8, c => { c.fillStyle = "#bdbdbd"; c.fillRect(0, 0, 8, 8); }));
-    W.screen = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ extensions: { derivatives: true }, uniforms: { tDesk: { value: W.deskTex }, tPage: { value: W.blank }, uRect: { value: new THREE.Vector4() }, uCrt: { value: 1 }, uB: { value: 1 }, uT: U.t, uTear: { value: 0 } },
+    W.screen = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ extensions: { derivatives: true }, uniforms: { tDesk: { value: W.deskTex }, tPage: { value: W.blank }, uRect: { value: new THREE.Vector4() }, uCrt: { value: 1 }, uBend: { value: 1 }, uLive: { value: 0 }, uB: { value: 1 }, uT: U.t, uTear: { value: 0 } },
       vertexShader: `varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: `varying vec2 vU; uniform sampler2D tDesk,tPage; uniform vec4 uRect; uniform float uCrt,uB,uT,uTear;
-        void main(){ vec2 c=vU-.5; vec2 u=.5+c*(1.+uCrt*.16*dot(c,c)*vec2(.9,1.15)); 
+      fragmentShader: `varying vec2 vU; uniform sampler2D tDesk,tPage; uniform vec4 uRect; uniform float uCrt,uBend,uLive,uB,uT,uTear;
+        void main(){ vec2 c=vU-.5; vec2 u=.5+c*(1.+uBend*.16*dot(c,c)*vec2(.9,1.15)); 
           u.x+=uTear*(step(.5,fract(sin(floor(u.y*38.)*12.9+floor(uT*24.))*437.5))-.5)*.05;
-          vec2 p=(u-uRect.xy)/uRect.zw; vec2 off=c*.006*uCrt/uRect.zw;
+          vec2 p=(u-uRect.xy)/uRect.zw; vec2 off=c*.006*uBend/uRect.zw;
           vec3 pg=vec3(texture2D(tPage,p+off).r,texture2D(tPage,p).g,texture2D(tPage,p-off).b); vec3 d=texture2D(tDesk,u).rgb;
           float in1=step(0.,p.x)*step(p.x,1.)*step(0.,p.y)*step(p.y,1.); vec3 o=mix(d,pg,in1);
           float fw=fwidth(u.y)*330.; float sc=1.-uCrt*.30*(.5+.5*sin(u.y*330.*6.2831))*(1.-smoothstep(.35,.9,fw)); 
           float roll=1.-uCrt*.10*smoothstep(.0,.25,abs(fract(u.y+uT*.13)-.5)*2.);
           float vg=1.-uCrt*1.5*dot(c,c); vec2 e=smoothstep(vec2(0.),vec2(.012),u)*smoothstep(vec2(0.),vec2(.012),1.-u); 
-          o*=mix(1.,sc*roll*vg*e.x*e.y,min(1.,uCrt*4.)); o=mix(o,o*vec3(.86,1.,1.02)+.015,uCrt); gl_FragColor=vec4(o*uB,1.); }` }));
+          float k=mix(1.,sc*roll*vg*e.x*e.y,min(1.,uCrt*4.)); o*=k; o=mix(o,o*vec3(.86,1.,1.02)+.015,uCrt);
+          float live=uLive*in1; gl_FragColor=vec4(o*uB*(1.-live),1.-live*clamp(k*uB,0.,1.)); }   // where the page is live the glass is clear, and only the scanlines are drawn over it
+` }));
     W.screen.position.set(SCR.x, SCR.y, SCR.z + .012); W.screen.position.z = SCR.z; G.add(W.screen);
     layoutScreen();
   }
@@ -916,7 +920,7 @@
       W.scene.fog.density = U.fog.value = Math.min(.021, .34 / (alt + 13)); W.scene.fog.color.setRGB(.040, .061, .078);
       const lv = lightLevel(tau, t), cut = tau > JT.cut; roomU.uLamp.value = lv; W.lampBulb.material.color.setRGB(lv, lv * .84, lv * .6); W.spill.intensity = 2.6 * lv + .10; 
       const mf = (.94 + .06 * Math.sin(t * 31) * Math.sin(t * 5.3)) * (tau > JT.cut + .1 && tau < JT.cut + .3 ? .12 : 1); roomU.uMon.value = mf; const calm = sstep(41.4, 43.3, tau);
-      const su = W.screen.material.uniforms; su.uB.value = lerp(mf, 1, calm); su.uCrt.value = 1 - sstep(41.6, JT.end - .25, tau); su.uTear.value = (tau > JT.cut && tau < JT.cut + 1.1) ? 1 : (tau > 40.2 && tau < 40.42 ? .5 : 0); roomU.uGain.value = lerp(2.3, 1.45, sstep(33, 38, tau)); roomU.uFade.value = 1 - .75 * sstep(41.5, 43.5, tau);
+      const su = W.screen.material.uniforms; su.uB.value = lerp(mf, 1, calm); su.uCrt.value = 1 - sstep(41.6, JT.end - .25, tau); su.uBend.value = 1 - sstep(40.6, 41.8, tau); su.uLive.value = sstep(41.88, 41.95, tau); if (tau > 31 && !J.seated) seatPage(); if (tau > 41.7) trackPage(tau); muteBtn.style.opacity = 1 - sstep(41.5, 43, tau); su.uTear.value = (tau > JT.cut && tau < JT.cut + 1.1) ? 1 : (tau > 41.8 && tau < 41.95 ? .5 : 0); roomU.uGain.value = lerp(2.3, 1.45, sstep(33, 38, tau)); roomU.uFade.value = 1 - .75 * sstep(41.5, 43.5, tau);
       W.halo.material.uniforms.uA.value = lv * sstep(1.2, 7, c.position.z) * sstep(60, 14, alt);
       // porch lamp buzzes, then gives up
       const pl = tau > 33.1 ? 0 : (h01(Math.floor(t * 13)) < .16 && tau > 28 ? .25 : 1); W.porch.intensity = .9 * pl; W.bulb.material.color.setRGB(.12 + .88 * pl, .1 + .74 * pl, .08 + .54 * pl);
@@ -939,11 +943,28 @@
   track.cz = tau => (tau - 11) * 1.55;
   const h01 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 
+  /* ---------- the real page, seated inside the monitor ----------
+     For the last stretch the reader is looking at the live page itself, held on the glass by a matching
+     transform. When the camera arrives the transform is the identity, so there is nothing to swap. */
+  function seatPage() {
+    J.seated = true; page.style.cssText = `width:${viewW() - VIEW.bar}px;transform-origin:0 0;will-change:transform;pointer-events:none`; page.querySelector(".wrap").style.cssText = "";
+    fbParts.forEach(p => p.el.style.cssText = ""); btn.classList.add("pressed"); sub.textContent = "\u00a0"; window.scrollTo(0, 0);
+    dimEl.style.display = "block"; dimEl.style.opacity = dimFor(loops + 1);
+  }
+  function trackPage(tau) {
+    const o = W.lay, k = SCR.w / SCR.SW, w = viewW() - VIEW.bar, h = viewH(), L0 = SCR.x + (o.cx - o.SW / 2) * k, T0y = SCR.y - (o.cy - o.SH / 2) * k, v = new THREE.Vector3();
+    W.cam.updateMatrixWorld(); const q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => { v.set(L0 + x * o.cw * k, T0y - y * o.ch * k, SCR.z).project(W.cam); return [(v.x + 1) / 2 * viewW(), (1 - v.y) / 2 * h]; });
+    if (tau > 43 && Math.abs(q[3][0] - w) < .6 && Math.abs(q[3][1] - h) < .6 && Math.abs(q[0][0]) < .6 && Math.abs(q[0][1]) < .6) { page.style.transform = "none"; return; }     // arrived
+    // unit square to these four corners
+    const [a, b, c, d] = q, dx1 = b[0] - d[0], dx2 = c[0] - d[0], sx = a[0] - b[0] + d[0] - c[0], dy1 = b[1] - d[1], dy2 = c[1] - d[1], sy = a[1] - b[1] + d[1] - c[1], dt = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / dt, n = (dx1 * sy - sx * dy1) / dt;
+    page.style.transform = `matrix3d(${[(b[0] - a[0] + g * b[0]) / w, (b[1] - a[1] + g * b[1]) / w, 0, g / w, (c[0] - a[0] + n * c[0]) / h, (c[1] - a[1] + n * c[1]) / h, 0, n / h, 0, 0, 1, 0, a[0], a[1], 0, 1].map(x => x.toFixed(9)).join()})`;
+  }
+
   /* ---------- journey control ---------- */
   const sstep = (a, b, x) => ease(clamp((x - a) / (b - a)));
   const J = { on: false };
   async function startJourney(t) {
-    J.on = true; J.t0 = t; J.landT = t + JT.end; J.landed = false; J.live = false;
+    J.on = true; J.t0 = t; J.landT = t + JT.end + SLOW; J.landed = J.seated = false; J.live = false;
     const st = performance.now(); if (!W.ready && !W.failed) { W.rush = true; await W.building; }
     if (W.failed) { J.landT = t + 5; J.dark = true; return; }
     layoutScreen();
