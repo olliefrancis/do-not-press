@@ -19,7 +19,9 @@ cut("  /* ---------- THE HOUSE AT THE END ---------- */","  /* taps */","""
   @keyframes grain { 0% { transform: translate(0,0); } 14% { transform: translate(-61px,38px); } 28% { transform: translate(47px,-83px); } 42% { transform: translate(-112px,-29px); } 57% { transform: translate(88px,71px); } 71% { transform: translate(-23px,117px); } 85% { transform: translate(131px,-52px); } }
   @media (prefers-reduced-motion: reduce) { #grain { animation: none; } }
 """)
-rep('  .line.on {','  .line.big.two { font-size: clamp(30px, 11vw, 118px); line-height: 1.02; width: 96vw; white-space: nowrap; }\n  .line.on {')
+rep('  .line.on {','  #story.dust .line { filter: none; scale: 1; transition: opacity .5s linear; }\n  #story.dust .line.off { filter: none; transition: opacity .25s linear; }\n  .line.on {')
+rep('    animation: pop .12s ease-out;','    animation: pop .12s ease-out; will-change: transform; contain: layout style;')
+i=s.index('    if (!D.falling && t > 3.35) {');j=s.index('  /* ---------------- story',i);s=s[:i]+R('fall.txt')+s[j:]
 # markup
 cut('<div id="sky">','<canvas id="tapfx">','<canvas id="world"></canvas>\n<div id="dim"></div>\n<div id="grade"><div id="grain"></div></div>\n')
 rep('<div class="housing">','<div class="hwrap"><i></i><div class="housing" data-stripe="12">')

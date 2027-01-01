@@ -1,0 +1,13 @@
+    if (D.falling || t <= 3.35) return; D.falling = true;
+    // The whole fall is worked out once and handed to the browser's compositor, so it stays smooth whatever else is going on.
+    const H = innerHeight, g = 2600, items = D.list; D.list = [];
+    const tops = items.map(d => parseFloat(d.el.style.top)); let left = items.length;
+    items.forEach((d, i) => {
+      const y = tops[i], drop = H - y + 260, vy = rand(-320, -60), vx = rand(-110, 110), T = (-vy + Math.sqrt(vy * vy + 2 * g * drop)) / g, rx = rand(-70, 70), ry = rand(-50, 50), rz = rand(-55, 55), keys = [], n = 14;
+      for (let k = 0; k <= n; k++) { const s = k / n * T, u = k / n; keys.push({ transform: `perspective(900px) translate3d(${(vx * s).toFixed(1)}px,${(vy * s + g * s * s / 2).toFixed(1)}px,0) rotateX(${(rx * u * u).toFixed(1)}deg) rotateY(${(ry * u * u).toFixed(1)}deg) rotateZ(${(rz * u).toFixed(1)}deg)` }); }
+      d.el.style.pointerEvents = "none"; const end = () => { if (--left === 0) dlgLayer.innerHTML = ""; };       // tidied away together, once, off screen
+      if (!d.el.animate) { d.el.style.display = "none"; return end(); }
+      d.el.animate(keys, { duration: T * 1000, delay: (1 - clamp(y / H)) * 420 + rand(0, 130), fill: "forwards", easing: "linear" }).onfinish = end;      // lowest go first
+    });
+  }
+
