@@ -142,7 +142,7 @@
   async function land() {
     J.landed = true; running = false; loops++;
     if (J.dark) { flash.style.background = "#000"; flash.style.transition = "none"; flash.style.opacity = 1; }
-    clearStage();
+    clearStage(); showPromo();
     dimEl.style.display = "block"; dimEl.style.opacity = dimFor(loops);
     btn.classList.add("pressed"); sub.textContent = "\u00a0";
     document.documentElement.style.overflow = ""; window.scrollTo(0, 0);        // back to the front page, from the top
@@ -169,7 +169,7 @@
   $("#grain").style.backgroundImage = `url(${(() => { const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 13; } x.putImageData(d, 0, 0); return c.toDataURL(); })()})`;
 
   // use the reader's idle time: photograph the next page, then build the world behind it
-  const prep = () => idle(async () => { await captureNext(); worldInit(); if (document.fonts) document.fonts.load("60px 'Instrument Serif'").catch(() => {}); });
+  const prep = () => idle(async () => { await loadPromo(); await captureNext(); worldInit(); if (document.fonts) document.fonts.load("60px 'Instrument Serif'").catch(() => {}); });
   if (document.readyState === "complete") prep(); else window.addEventListener("load", prep);
 })();
 </script>

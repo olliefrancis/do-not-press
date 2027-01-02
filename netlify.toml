@@ -2,3 +2,9 @@
 [build]
   publish = "site"
   command = ""
+
+# The advert uses the game's own social image, served from this address so the page can photograph it.
+[[redirects]]
+  from = "/distant-clunk.jpg"
+  to = "https://distantclunk.com/og.jpg"
+  status = 200

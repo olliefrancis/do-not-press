@@ -23,7 +23,16 @@ cut("  /* ---------- THE HOUSE AT THE END ---------- */","  /* taps */","""
 rep('  .line.on {','  #story.dust .line { filter: none; scale: 1; transition: opacity 1.3s ease; }\n  #story.dust .line.off { filter: none; transition: opacity .25s linear; }\n  .line.on {')
 rep('    animation: pop .12s ease-out;','    animation: pop .12s ease-out; will-change: transform; contain: layout style;')
 i=s.index('    if (!D.falling && t > 3.35) {');j=s.index('  /* ---------------- story',i);s=s[:i]+R('fall.txt')+s[j:]
+rep('  footer { text-align','  /* appears once someone has been all the way round */\n  .promo { display: none; } .cycled .promo { display: block; }\n  .promo .bd { padding: 6px; }\n  .promo a { display: block; color: #000080; text-align: center; }\n  .promo .pic { display: block; position: relative; padding-top: 52.5%; background: #0d0b09; border: 2px solid; border-color: #808080 #fff #fff #808080; }\n  .promo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; border: 0; }\n  .promo b { display: block; margin-top: 6px; font: bold 13px Verdana, Arial, sans-serif; }\n  .promo a:focus-visible { outline: 2px dotted #000; outline-offset: 2px; }\n  footer { text-align')
 # markup
+rep('        <div class="panel poll">','''        <div class="panel promo">
+          <h3>Advertisement</h3>
+          <div class="bd">
+            <a href="https://distantclunk.com/" target="_blank" rel="noopener"><span class="pic"><img alt="Distant Clunk: a horror puzzle game you play with your voice" width="1200" height="630"></span><b>A tomb that listens. Play free &gt;&gt;</b></a>
+          </div>
+        </div>
+
+        <div class="panel poll">''')
 cut('<div id="sky">','<canvas id="tapfx">','<canvas id="world"></canvas>\n<div id="dim"></div>\n<div id="grade"><div id="grain"></div></div>\n')
 rep('<div class="housing">','<div class="hwrap"><i></i><div class="housing" data-stripe="12">')
 rep('DO NOT<br>PRESS</button>\n            </div></div>','DO NOT<br>PRESS</button>\n            </div></div></div>')

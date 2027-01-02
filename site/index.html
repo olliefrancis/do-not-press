@@ -67,6 +67,14 @@
   .poll label { display: block; font-size: 13px; }
   .w95btn { font: 11px Verdana, Arial, sans-serif; background: #d4d0c8; border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; padding: 2px 10px; margin-top: 6px; }
   .uc { height: 14px; margin: 8px 0; background: repeating-linear-gradient(45deg, #e8c400 0 10px, #222 10px 20px); }
+  /* appears once someone has been all the way round */
+  .promo { display: none; } .cycled .promo { display: block; }
+  .promo .bd { padding: 6px; }
+  .promo a { display: block; color: #000080; text-align: center; }
+  .promo .pic { display: block; position: relative; padding-top: 52.5%; background: #0d0b09; border: 2px solid; border-color: #808080 #fff #fff #808080; }
+  .promo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; border: 0; }
+  .promo b { display: block; margin-top: 6px; font: bold 13px Verdana, Arial, sans-serif; }
+  .promo a:focus-visible { outline: 2px dotted #000; outline-offset: 2px; }
   footer { text-align: center; font: 11px Verdana, Arial, sans-serif; color: #444; padding: 6px; line-height: 1.7; }
 
   /* ---------- THE BUTTON ---------- */
@@ -278,6 +286,13 @@
           </div>
         </div>
 
+        <div class="panel promo">
+          <h3>Advertisement</h3>
+          <div class="bd">
+            <a href="https://distantclunk.com/" target="_blank" rel="noopener"><span class="pic"><img alt="Distant Clunk: a horror puzzle game you play with your voice" width="1200" height="630"></span><b>A tomb that listens. Play free &gt;&gt;</b></a>
+          </div>
+        </div>
+
         <div class="panel poll">
           <h3>Today's Poll</h3>
           <div class="bd">
@@ -385,7 +400,7 @@ const EARTH_IMG = {"day": "data:image/webp;base64,UklGRno1AgBXRUJQVlA4IG41AgAQTw
     if (snapBusy) return snapBusy; if (!window.html2canvas || (snapNext && snapKey === keyNow())) return Promise.resolve();
     const key = keyNow(), cw = document.documentElement.clientWidth, H = Math.max(page.offsetHeight, innerHeight);
     return snapBusy = html2canvas(document.body, { backgroundColor: "#bdbdbd", logging: false, scale: Math.min(window.devicePixelRatio || 1, 2, 12000 / H), x: 0, y: 0, scrollX: 0, scrollY: 0, width: cw, height: H, windowWidth: cw, windowHeight: innerHeight, ignoreElements: snapIgnore,
-      onclone: d => { d.getElementById("page").style.cssText = ""; d.getElementById("doNotPress").classList.add("pressed"); d.getElementById("noticeSub").textContent = "\u00a0"; } })
+      onclone: d => { d.getElementById("page").style.cssText = ""; d.getElementById("page").classList.add("cycled"); d.getElementById("doNotPress").classList.add("pressed"); d.getElementById("noticeSub").textContent = "\u00a0"; } })
       .then(cv => { snapNext = cv; snapKey = key; }).catch(() => {}).then(() => { snapBusy = null; });
   }
   function dimCanvas(cv, a) { if (a > 0) { const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(0, 0, cv.width, cv.height); } return cv; }
@@ -393,6 +408,12 @@ const EARTH_IMG = {"day": "data:image/webp;base64,UklGRno1AgBXRUJQVlA4IG41AgAQTw
     const s = snapNext.width / (viewW() - VIEW.bar), cv = document.createElement("canvas"); cv.width = snapNext.width; cv.height = Math.round(innerHeight * s);
     const c = cv.getContext("2d"); c.fillStyle = "#bdbdbd"; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(snapNext, 0, 0); return dimCanvas(cv, dimFor(loops + 1));
   }
+  /* ---------------- the advert, for people who have been round once ---------------- */
+  const been = { get() { try { return localStorage.getItem("bulletin-been") === "1"; } catch (e) { return false; } }, set() { try { localStorage.setItem("bulletin-been", "1"); } catch (e) {} } };
+  const showPromo = () => { page.classList.add("cycled"); been.set(); };
+  if (been.get()) page.classList.add("cycled");
+  const promoPic = page.querySelector(".promo img");
+  const loadPromo = () => promoPic.src ? Promise.resolve() : Promise.race([new Promise(r => { promoPic.onload = r; promoPic.onerror = () => { promoPic.parentNode.style.display = "none"; r(); }; promoPic.src = "distant-clunk.jpg"; }), wait(4000)]);
   const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));
   let rsT = 0; window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { if (!started) { paintBitmaps(); captureNext(); } }, 500); });
   // stripes and button as real bitmaps, so the page's photograph matches the page exactly
@@ -1779,7 +1800,7 @@ void main(){
      For the last stretch the reader is looking at the live page itself, held on the glass by a matching
      transform. When the camera arrives the transform is the identity, so there is nothing to swap. */
   function seatPage() {
-    J.seated = true; page.style.cssText = `width:${viewW() - VIEW.bar}px;height:${viewH()}px;min-height:0;overflow:hidden;contain:strict;transform-origin:0 0;will-change:transform;pointer-events:none`;     // only the visible part, and nothing on it moving
+    J.seated = true; showPromo(); page.style.cssText = `width:${viewW() - VIEW.bar}px;height:${viewH()}px;min-height:0;overflow:hidden;contain:strict;transform-origin:0 0;will-change:transform;pointer-events:none`;     // only the visible part, and nothing on it moving
     document.documentElement.classList.add("seated"); ticker.stop && ticker.stop(); page.querySelector(".wrap").style.cssText = "";
     fbParts.forEach(p => p.el.style.cssText = ""); btn.classList.add("pressed"); sub.textContent = "\u00a0"; window.scrollTo(0, 0);
     dimEl.style.display = "block"; dimEl.style.opacity = dimFor(loops + 1);
@@ -2119,7 +2140,7 @@ void main(){
   async function land() {
     J.landed = true; running = false; loops++;
     if (J.dark) { flash.style.background = "#000"; flash.style.transition = "none"; flash.style.opacity = 1; }
-    clearStage();
+    clearStage(); showPromo();
     dimEl.style.display = "block"; dimEl.style.opacity = dimFor(loops);
     btn.classList.add("pressed"); sub.textContent = "\u00a0";
     document.documentElement.style.overflow = ""; window.scrollTo(0, 0);        // back to the front page, from the top
@@ -2146,7 +2167,7 @@ void main(){
   $("#grain").style.backgroundImage = `url(${(() => { const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 13; } x.putImageData(d, 0, 0); return c.toDataURL(); })()})`;
 
   // use the reader's idle time: photograph the next page, then build the world behind it
-  const prep = () => idle(async () => { await captureNext(); worldInit(); if (document.fonts) document.fonts.load("60px 'Instrument Serif'").catch(() => {}); });
+  const prep = () => idle(async () => { await loadPromo(); await captureNext(); worldInit(); if (document.fonts) document.fonts.load("60px 'Instrument Serif'").catch(() => {}); });
   if (document.readyState === "complete") prep(); else window.addEventListener("load", prep);
 })();
 </script>

@@ -947,7 +947,7 @@
      For the last stretch the reader is looking at the live page itself, held on the glass by a matching
      transform. When the camera arrives the transform is the identity, so there is nothing to swap. */
   function seatPage() {
-    J.seated = true; page.style.cssText = `width:${viewW() - VIEW.bar}px;height:${viewH()}px;min-height:0;overflow:hidden;contain:strict;transform-origin:0 0;will-change:transform;pointer-events:none`;     // only the visible part, and nothing on it moving
+    J.seated = true; showPromo(); page.style.cssText = `width:${viewW() - VIEW.bar}px;height:${viewH()}px;min-height:0;overflow:hidden;contain:strict;transform-origin:0 0;will-change:transform;pointer-events:none`;     // only the visible part, and nothing on it moving
     document.documentElement.classList.add("seated"); ticker.stop && ticker.stop(); page.querySelector(".wrap").style.cssText = "";
     fbParts.forEach(p => p.el.style.cssText = ""); btn.classList.add("pressed"); sub.textContent = "\u00a0"; window.scrollTo(0, 0);
     dimEl.style.display = "block"; dimEl.style.opacity = dimFor(loops + 1);
